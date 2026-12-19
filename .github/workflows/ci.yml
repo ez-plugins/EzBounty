@@ -25,7 +25,7 @@ jobs:
           # Minecraft 26.x requires Java 25
           - { profile: "paper-26.4", java: 25, args: "-Ppaper-26.4" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v4
         with:
