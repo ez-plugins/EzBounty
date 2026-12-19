@@ -1,0 +1,84 @@
+---
+layout: default
+title: Installation
+nav_order: 2
+---
+
+# Installation
+{: .no_toc }
+
+## Table of contents
+{: .no_toc .text-delta }
+
+1. TOC
+{:toc}
+
+---
+
+## Requirements
+
+| Requirement | Version |
+|-------------|---------|
+| Java | **21** or **25** |
+| Paper / Spigot / Folia | **1.21.x, 26.x (tested on 26.4.x)** |
+| [Vault](https://www.spigotmc.org/resources/vault.34315/) | **1.7.1+** |
+| Economy plugin | EzEconomy, EssentialsX, or any Vault-compatible provider |
+| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | Optional — enables `%ezbounty_*%` placeholders |
+
+---
+
+## Steps
+
+### 1 — Download
+
+Grab the latest `EzBounty-x.y.z.jar` from [Releases](https://github.com/EzFramework/EzBounty/releases).
+
+### 2 — Place in plugins folder
+
+Copy the JAR into your server's `plugins/` directory.
+
+### 3 — Install dependencies
+
+EzBounty soft-depends on **Vault** and optionally **PlaceholderAPI**.
+Install both JARs into `plugins/` as well if you want economy and placeholder support.
+
+### 4 — Start the server
+
+Start (or restart) your server. EzBounty will generate:
+
+```
+plugins/
+└── EzBounty/
+    ├── config.yml
+    └── messages.yml
+```
+
+### 5 — Edit config
+
+Open `plugins/EzBounty/config.yml` and adjust settings to your liking.
+See [Configuration](configuration.md) for a full reference.
+
+### 6 — Reload (optional)
+
+After editing the config you can reload without a full restart:
+
+```
+/bounty reload
+```
+
+> This requires the `ezbounty.admin` permission (default: `op`).
+
+---
+
+## Compatibility matrix
+
+| Server software | Supported | Notes |
+|-----------------|-----------|-------|
+| **Paper 1.21.x** | ✅ | Full support |
+| **Spigot 1.21.x** | ✅ | Full support |
+| **Folia 1.21.x** | ✅ | Uses `SchedulerCompat` for region-safe scheduling |
+
+{: .note }
+The `folia-supported: true` flag is set in `plugin.yml`. All scheduler calls
+are routed through `SchedulerCompat` which automatically selects the appropriate
+Folia or Bukkit scheduler at runtime.

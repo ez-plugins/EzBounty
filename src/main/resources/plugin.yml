@@ -1,0 +1,55 @@
+name: EzBounty
+version: ${project.version}
+main: com.github.ezplugins.ezbounty.EzBountyPlugin
+author: Shadow48402
+description: Professional bounty system with GUI, Vault integration, and flexible storage.
+softdepend: [Vault, EzEconomy, PlaceholderAPI]
+api-version: '1.21'
+folia-supported: true
+commands:
+  bounty:
+    description: Manage bounties on players
+    usage: |
+      /<command> - Open the bounty list GUI
+      /<command> list - View all active bounties
+      /<command> create <player> <amount> - Place a bounty on a player
+      /<command> add <player> <amount> - Add to an existing bounty
+      /<command> info <player> - View bounty information on a player
+      /<command> withdraw <player> - Withdraw your contribution from a bounty
+      /<command> stats [player] - View bounty statistics
+      /<command> leaderboard - View the bounty leaderboard
+      /<command> history [player] [page] - View payout history
+      /<command> setamount <player> <amount> - Admin: set bounty total
+      /<command> remove <player> - Admin: remove a bounty
+      /<command> reload - Admin: reload configuration
+    aliases: [bounties, b]
+    permission: ezbounty.use
+    permission-message: You do not have permission to use this command.
+permissions:
+  ezbounty.use:
+    description: Allows players to view bounties
+    default: true
+  ezbounty.create:
+    description: Allows players to create or add to bounties
+    default: true
+  ezbounty.claim:
+    description: Allows players to claim bounties by killing the target
+    default: true
+  ezbounty.withdraw:
+    description: Allows players to withdraw their own bounty contributions
+    default: true
+  ezbounty.stats:
+    description: Allows players to view bounty statistics
+    default: true
+  ezbounty.exempt:
+    description: Prevents this player from having bounties placed on them or claimed
+    default: false
+  ezbounty.admin:
+    description: Allows admins to manage bounties and reload the plugin
+    default: op
+  ezbounty.admin.remove:
+    description: Allows admins to remove bounties
+    default: op
+  ezbounty.admin.setamount:
+    description: Allows admins to set the total amount of a bounty
+    default: op

@@ -1,0 +1,243 @@
+package com.github.ezplugins.ezbounty;
+
+import com.github.ezplugins.ezbounty.api.EzBountyAPI;
+import com.github.ezplugins.ezbounty.config.BountyConfig;
+import com.github.ezplugins.ezbounty.placeholder.EzBountyExpansion;
+import com.github.ezplugins.ezbounty.task.BountyExpiryTask;
+import com.github.ezplugins.ezbounty.command.BountyCommand;
+import com.github.ezplugins.ezbounty.gui.BountyInfoGUI;
+import com.github.ezplugins.ezbounty.gui.BountyListGUI;
+import com.github.ezplugins.ezbounty.listener.BountyClaimListener;
+import com.github.ezplugins.ezbounty.manager.BountyManager;
+import com.github.ezplugins.ezbounty.storage.JaloquentStorageProvider;
+import com.github.ezplugins.ezbounty.storage.StorageProvider;
+import com.github.ezplugins.ezbounty.storage.YamlStorageProvider;
+import com.github.ezplugins.ezbounty.util.SchedulerCompat;
+import com.github.ezplugins.ezbounty.util.CurrencyUtil;
+import com.github.ezplugins.ezbounty.util.MessageUtil;
+import net.milkbowl.vault.economy.Economy;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bstats.bukkit.Metrics;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.logging.Level;
+
+/**
+ * Main plugin class for EzBounty.
+ * 
+ * Handles initialization, configuration, Vault integration, and manages the bounty system.
+ */
+public final class EzBountyPlugin extends JavaPlugin {
+    
+    private static final String DISPLAY_NAME = "EzBounty";
+    private static final int BSTATS_PLUGIN_ID = 23456; // Replace with actual bStats ID
+    
+    private Economy economy;
+    private StorageProvider storage;
+    private BountyManager bountyManager;
+    private MessageUtil messageUtil;
+    private CurrencyUtil currencyUtil;
+    private BountyListGUI listGUI;
+    private BountyInfoGUI infoGUI;
+    
+    @Override
+    public void onEnable() {
+        getLogger().info("======================================");
+        getLogger().info(DISPLAY_NAME + " is loading...");
+        getLogger().info("======================================");
+        
+        // Save default configs
+        saveDefaultConfig();
+        saveResource("messages.yml", false);
+        
+        // Load messages config
+        File messagesFile = new File(getDataFolder(), "messages.yml");
+        FileConfiguration messagesConfig = YamlConfiguration.loadConfiguration(messagesFile);
+        
+        // Initialize utilities
+        messageUtil = new MessageUtil(messagesConfig);
+        currencyUtil = new CurrencyUtil(getConfig().getConfigurationSection("currency"));
+        
+        // Setup economy
+        if (!setupEconomy()) {
+            getLogger().severe("Vault not found or no economy provider detected!");
+            getLogger().severe("EzBounty requires Vault and an economy plugin to function.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        
+        // Setup storage
+        if (!setupStorage()) {
+            getLogger().severe("Failed to initialize storage provider!");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        
+        // Initialize bounty manager
+        BountyConfig bountyConfig = new BountyConfig(getConfig());
+        bountyManager = new BountyManager(getLogger(), bountyConfig, storage);
+        bountyManager.init().join(); // Wait for initialization
+        
+        // Initialize GUI
+        listGUI = new BountyListGUI(this, bountyManager, messageUtil, currencyUtil);
+        // Create info GUI and link it
+        infoGUI = new BountyInfoGUI(this, messageUtil, currencyUtil, listGUI);
+        listGUI.setInfoGui(infoGUI);
+        
+        // Register commands
+        BountyCommand bountyCommand = new BountyCommand(this, bountyManager, economy, 
+            messageUtil, currencyUtil, listGUI, infoGUI);
+        getCommand("bounty").setExecutor(bountyCommand);
+        getCommand("bounty").setTabCompleter(bountyCommand);
+        
+        // Register listeners
+        getServer().getPluginManager().registerEvents(
+            new BountyClaimListener(this, bountyManager, economy, messageUtil, currencyUtil), this);
+        
+        // Setup bStats
+        new Metrics(this, BSTATS_PLUGIN_ID);
+
+        // Register PlaceholderAPI expansion if available
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            new EzBountyExpansion(this, bountyManager, currencyUtil).register();
+            getLogger().info("PlaceholderAPI expansion registered.");
+        }
+
+        // Register public API
+        getServer().getServicesManager().register(
+            EzBountyAPI.class,
+            new EzBountyAPI(bountyManager),
+            this,
+            org.bukkit.plugin.ServicePriority.Normal);
+
+        // Start bounty expiry task if expiry-hours > 0
+        long expiryHours = getConfig().getLong("bounty.expiry-hours", 0L);
+        if (expiryHours > 0) {
+            long checkIntervalTicks = 20L * 60; // every minute
+            BountyExpiryTask expiryTask = new BountyExpiryTask(
+                this, bountyManager, economy, messageUtil, currencyUtil);
+            SchedulerCompat.runTaskTimer(this, expiryTask, checkIntervalTicks, checkIntervalTicks);
+            getLogger().info("Bounty expiry task started (checking every minute).");
+        }
+
+        // Start auto-save task
+        int saveInterval = getConfig().getInt("performance.save-interval", 6000);
+        if (saveInterval > 0) {
+            SchedulerCompat.runTaskTimerAsync(this, () -> bountyManager.saveAll(),
+                saveInterval, saveInterval);
+        }
+        
+        getLogger().info("======================================");
+        getLogger().info(DISPLAY_NAME + " v" + getDescription().getVersion() + " enabled!");
+        getLogger().info("======================================");
+    }
+    
+    @Override
+    public void onDisable() {
+        getLogger().info("Disabling " + DISPLAY_NAME + "...");
+        
+        // Save all bounties
+        if (bountyManager != null) {
+            bountyManager.saveAll().join();
+            bountyManager.close();
+        }
+        // Cleanup GUI open inventories to avoid lingering references
+        if (listGUI != null) {
+            listGUI.cleanup();
+        }
+        if (infoGUI != null) {
+            infoGUI.cleanup();
+        }
+        
+        getLogger().info(DISPLAY_NAME + " disabled successfully.");
+    }
+    
+    private boolean setupEconomy() {
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            return false;
+        }
+        
+        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
+        if (rsp == null) {
+            return false;
+        }
+        
+        economy = rsp.getProvider();
+        return economy != null;
+    }
+    
+    private boolean setupStorage() {
+        String storageType = getConfig().getString("storage.type", "yaml").toLowerCase();
+        
+        switch (storageType) {
+            case "mysql":
+                getLogger().info("Initializing MySQL storage (Jaloquent)...");
+                storage = new JaloquentStorageProvider(
+                    this, getConfig().getConfigurationSection("storage.mysql"), true);
+                break;
+            case "sqlite":
+                getLogger().info("Initializing SQLite storage (Jaloquent)...");
+                storage = new JaloquentStorageProvider(this, null, false);
+                break;
+            case "yaml":
+            default:
+                getLogger().info("Initializing YAML storage...");
+                storage = new YamlStorageProvider(this);
+                break;
+        }
+        
+        return storage.init();
+    }
+
+    /**
+     * Reload messages.yml and hot-swap the MessageUtil configuration.
+     */
+    public void reloadMessages() {
+        saveResource("messages.yml", false);
+        File messagesFile = new File(getDataFolder(), "messages.yml");
+        FileConfiguration newConfig = YamlConfiguration.loadConfiguration(messagesFile);
+        messageUtil.update(newConfig);
+    }
+
+    public MessageUtil getMessageUtil() {
+        return messageUtil;
+    }
+    
+    @Override
+    public void saveResource(String resourcePath, boolean replace) {
+        if (resourcePath == null || resourcePath.isEmpty()) {
+            throw new IllegalArgumentException("ResourcePath cannot be null or empty");
+        }
+
+        resourcePath = resourcePath.replace('\\', '/');
+        InputStream in = getResource(resourcePath);
+        if (in == null) {
+            throw new IllegalArgumentException("The embedded resource '" + resourcePath + "' cannot be found");
+        }
+
+        File outFile = new File(getDataFolder(), resourcePath);
+        int lastIndex = resourcePath.lastIndexOf('/');
+        File outDir = new File(getDataFolder(), resourcePath.substring(0, Math.max(lastIndex, 0)));
+
+        if (!outDir.exists()) {
+            outDir.mkdirs();
+        }
+
+        try {
+            if (replace || !outFile.exists()) {
+                if (replace) {
+                    java.nio.file.Files.copy(in, outFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    java.nio.file.Files.copy(in, outFile.toPath());
+                }
+            }
+        } catch (IOException ex) {
+            getLogger().log(Level.SEVERE, "Could not save " + outFile.getName() + " to " + outFile, ex);
+        }
+    }
+}

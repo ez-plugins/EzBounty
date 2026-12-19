@@ -1,0 +1,187 @@
+# EzBounty Messages Configuration
+# Use MiniMessage format: https://docs.advntr.dev/minimessage/format.html
+# Legacy & color codes are also supported for backward compatibility.
+# Placeholders: {player}, {target}, {amount}, {total}, {killer}, {count}, {date}, {min}, {max}, {time}
+
+prefix: "<gold>[EzBounty]</gold>"
+
+# General messages
+no-permission: "{prefix} <red>You don't have permission to use this command."
+reload-success: "{prefix} <green>Configuration reloaded successfully."
+player-not-found: "{prefix} <red>Player '<yellow>{player}</yellow>' could not be found."
+player-never-joined: "{prefix} <red>Player '<yellow>{player}</yellow>' has never joined the server."
+insufficient-funds: "{prefix} <red>You need <yellow>{amount}</yellow> to do that."
+cooldown-active: "{prefix} <red>Please wait <yellow>{time}</yellow> seconds before placing another bounty."
+
+# Bounty creation
+bounty-created: "{prefix} <green>You have placed a bounty of <yellow>{amount}</yellow> on <gold>{target}</gold>."
+bounty-created-broadcast: "{prefix} <yellow>{player}</yellow> placed a bounty of <yellow>{amount}</yellow> on <gold>{target}</gold>."
+bounty-added: "{prefix} <green>You added <yellow>{amount}</yellow> to <gold>{target}</gold>'s bounty. New total: <yellow>{total}</yellow>"
+bounty-added-broadcast: "{prefix} <yellow>{player}</yellow> added <yellow>{amount}</yellow> to <gold>{target}</gold>'s bounty. New total: <yellow>{total}</yellow>"
+bounty-self-not-allowed: "{prefix} <red>You cannot place a bounty on yourself."
+bounty-too-low: "{prefix} <red>The bounty must be at least <yellow>{min}</yellow>."
+bounty-add-too-low: "{prefix} <red>The minimum amount to add is <yellow>{min}</yellow>."
+bounty-too-high: "{prefix} <red>The bounty cannot exceed <yellow>{max}</yellow>."
+bounty-total-too-high: "{prefix} <red>The total bounty on this player cannot exceed <yellow>{max}</yellow>."
+bounty-invalid-amount: "{prefix} <red>Invalid amount. Please enter a number."
+bounty-exempt-target: "{prefix} <red>That player is exempt from having bounties placed on them."
+bounty-world-blacklisted: "{prefix} <red>Bounties cannot be placed or claimed in this world."
+bounty-per-player-limit: "{prefix} <red>You have reached the maximum number of active bounties you can place."
+
+# Bounty collection
+bounty-claimed: "{prefix} <green>You collected <yellow>{amount}</yellow> for killing <gold>{target}</gold>."
+bounty-claimed-broadcast: "{prefix} <yellow>{killer}</yellow> collected a bounty of <yellow>{amount}</yellow> for killing <gold>{target}</gold>."
+claim-blocked-same-ip: "{prefix} <red>No bounty paid: you and <gold>{target}</gold> share an IP address."
+claim-blocked-contributor: "{prefix} <red>No bounty paid: you contributed to the bounty on <gold>{target}</gold>."
+claim-blocked-repeat-kill: "{prefix} <red>No bounty paid: you recently claimed a bounty on <gold>{target}</gold>."
+claim-blocked-limit: "{prefix} <red>No bounty paid: you reached the hourly bounty claim limit."
+bounty-removed: "{prefix} <green>The bounty on <gold>{target}</gold> has been removed."
+no-active-bounty: "{prefix} <red>There is no active bounty on <gold>{target}</gold>."
+
+# Bounty withdrawal
+bounty-withdrawn: "{prefix} <green>You have withdrawn your contribution of <yellow>{amount}</yellow> from <gold>{target}</gold>'s bounty."
+bounty-withdrawn-broadcast: "{prefix} <yellow>{player}</yellow> withdrew their contribution from <gold>{target}</gold>'s bounty."
+bounty-not-contributor: "{prefix} <red>You have not contributed to <gold>{target}</gold>'s bounty."
+bounty-withdraw-fee: "{prefix} <gray>A withdrawal fee of <yellow>{amount}</yellow> ({percent}%) has been deducted."
+
+# Bounty expiry
+bounty-expired-broadcast: "{prefix} <gray>The bounty on <gold>{target}</gold> has expired and contributors have been refunded."
+bounty-expired-refund: "{prefix} <green>Your contribution of <yellow>{amount}</yellow> to <gold>{target}</gold>'s expired bounty has been refunded."
+
+# Bounty ban refund
+bounty-refunded-ban: "{prefix} <green>Your contribution of <yellow>{amount}</yellow> to <gold>{target}</gold>'s bounty has been refunded because the player was banned."
+
+# Admin messages
+bounty-removed-admin: "{prefix} <green>Removed bounty on <gold>{target}</gold>."
+bounty-not-exists: "{prefix} <red>No bounty exists on <gold>{target}</gold>."
+bounty-amount-set: "{prefix} <green>The bounty on <gold>{target}</gold> has been set to <yellow>{amount}</yellow>."
+
+# Bounty list
+no-bounties: "{prefix} <red>There are currently no active bounties."
+bounty-list-header: "{prefix} <gold>Active Bounties"
+bounty-list-entry: "{prefix} <yellow>{target}: <green>{amount} <gray>({player})"
+bounty-list-footer: "{prefix} <gold>End of list"
+
+# History
+no-history: "{prefix} <red>No payout history found."
+
+# Stats
+stats-header: "{prefix} <gold>Stats for <yellow>{player}"
+stats-bounties-placed: "{prefix} <gray>Bounties placed: <yellow>{count}"
+stats-bounties-claimed: "{prefix} <gray>Bounties claimed: <yellow>{count}"
+stats-total-earned: "{prefix} <gray>Total earned from bounties: <green>{amount}"
+stats-total-spent: "{prefix} <gray>Total spent on bounties: <green>{amount}"
+
+# GUI messages
+gui-bounty-item-name: "<gold>{target}"
+gui-bounty-item-lore:
+  - "<gray>Total Bounty: <green>{amount}"
+  - "<gray>Contributors: <yellow>{count}"
+  - ""
+  - "<yellow>Click to view details"
+gui-previous-page: "<green>Previous Page"
+gui-next-page: "<green>Next Page"
+gui-close: "<red>Close"
+gui-create-bounty: "<gold>Create New Bounty"
+gui-create-target: "<yellow>Click to set target (chat)"
+gui-create-target-selected: "<yellow>Selected: <gold>{target}"
+gui-create-amount: "<yellow>Click to set amount (chat)"
+gui-create-amount-selected: "<yellow>Selected: <gold>{amount}"
+gui-create-confirm: "<green>Confirm Create"
+gui-create-cancel: "<red>Cancel"
+gui-create-target-prompt: "{prefix} <yellow>Please type the target player's name in chat."
+gui-create-amount-prompt: "{prefix} <yellow>Please type the bounty amount in chat."
+gui-create-cancelled: "{prefix} <red>Bounty creation cancelled."
+gui-create-missing-target: "{prefix} <red>You must set a target before confirming."
+gui-create-missing-amount: "{prefix} <red>You must set an amount before confirming."
+gui-create-failure: "{prefix} <red>Failed to create bounty. Check server logs."
+gui-create-target-set: "{prefix} <green>Target set to <gold>{target}</gold>."
+gui-create-amount-set: "{prefix} <green>Amount set to <yellow>{amount}</yellow>."
+gui-no-bounties-item: "<red>No Active Bounties"
+gui-sort-button-name: "<yellow>Sorted by: <gold>{sort}"
+gui-sort-button-lore:
+  - "<gray>Click to change sort order"
+gui-withdraw-button-name: "<red>Withdraw My Contribution"
+gui-withdraw-button-lore:
+  - "<gray>Your contribution: <red>{amount}"
+  - ""
+  - "<red>Click to withdraw (fee may apply)"
+gui-info-created: "<gold>Created: <yellow>{date}"
+gui-info-expires: "<gold>Expires: <yellow>{date}"
+gui-info-target: "<gold>Target: <yellow>{target}"
+gui-info-title: "<gold><bold>Bounty Info"
+gui-info-amount: "<gold>Amount: <yellow>{amount}"
+gui-info-contributors: "<gold>Contributors"
+gui-info-contributor-entry: "<gray>{player}: <green>{amount}"
+gui-info-no-contributors: "<gray>No contributors"
+gui-history-title: "<gold><bold>Payout History"
+gui-history-item-lore:
+  - "<gray>{date}"
+  - "<gold>{target} <gray>- <green>{amount}"
+  - ""
+  - "<yellow>Click to view bounty details if active"
+gui-history-detail-title: "<gold><bold>Payout Detail"
+gui-history-empty-lore:
+  - "<gray>No payout history to display"
+gui-leaderboard-title: "&6&lBounty Leaderboard"
+gui-leaderboard-item-name: "&6#{rank} &e{player}"
+gui-leaderboard-item-lore:
+  - "&7Total earned: &a{amount}"
+gui-stats-title: "&6&lStats: {player}"
+gui-stats-player-name: "&e{player}"
+gui-stats-placed-name: "&eBounties Placed"
+gui-stats-placed-lore:
+  - "&7Count: &e{count}"
+  - "&7Total spent: &a{amount}"
+gui-stats-claimed-name: "&aBounties Claimed"
+gui-stats-claimed-lore:
+  - "&7Count: &e{count}"
+  - "&7Total earned: &a{amount}"
+# Aliases used by PlayerStatsGUI
+gui-stats-bounties-placed-name: "&eBounties Placed: &f{count}"
+gui-stats-bounties-placed-lore: "&7Total spent: &a{amount}"
+gui-stats-total-spent-name: "&6Total Spent: &f{amount}"
+gui-stats-bounties-claimed-name: "&aBounties Claimed: &f{count}"
+gui-stats-bounties-claimed-lore: "&7Total earned: &a{amount}"
+gui-stats-total-earned-name: "&aTotal Earned: &f{amount}"
+
+# Economy / Storage errors
+vault-not-found: "{prefix} &cVault or economy plugin not found. Economy features are disabled."
+economy-error: "{prefix} &cAn error occurred while processing the transaction. Please try again later."
+storage-save-failed: "{prefix} &cFailed to save bounty data. Check server logs."
+storage-load-failed: "{prefix} &cFailed to load bounty data. Check server logs."
+mysql-connection-failed: "{prefix} &cFailed to connect to MySQL database. Check configuration."
+mysql-init-failed: "{prefix} &cFailed to initialize MySQL tables. Check database permissions."
+
+# Usage messages
+usage-bounty: "{prefix} &eUsage: /bounty [list|create|add|info|remove|withdraw|stats|leaderboard|setamount] [args]"
+usage-bounty-create: "{prefix} &eUsage: /bounty create <player> <amount>"
+usage-bounty-add: "{prefix} &eUsage: /bounty add <player> <amount>"
+usage-bounty-info: "{prefix} &eUsage: /bounty info <player>"
+usage-bounty-remove: "{prefix} &eUsage: /bounty remove <player>"
+usage-bounty-withdraw: "{prefix} &eUsage: /bounty withdraw <player>"
+usage-bounty-stats: "{prefix} &eUsage: /bounty stats [player]"
+usage-bounty-setamount: "{prefix} &eUsage: /bounty setamount <player> <amount>"
+mysql-connection-failed: "{prefix} &cFailed to connect to MySQL database!"
+mysql-init-failed: "{prefix} &cFailed to initialize MySQL tables!"
+
+# Usage messages
+ 
+usage-bounty-create: "&eUsage: /bounty create <player> <amount>"
+usage-bounty-add: "&eUsage: /bounty add <player> <amount>"
+usage-bounty-info: "&eUsage: /bounty info <player>"
+usage-bounty-remove: "&eUsage: /bounty remove <player>"
+
+# Leaderboard
+leaderboard-header: "&6&m-------&r &6&lBounty Leaderboard &6&m-------"
+leaderboard-entry: "&e#{rank} &6{player}: &a{amount}"
+leaderboard-footer: "&6&m---------------------------------"
+
+usage-bounty: "&eUsage: /bounty [list|create|add|info|remove|leaderboard] [args]"
+
+# History
+history-header: "{prefix} &6Your Payout History"
+history-entry: "{prefix} &e{date} &6{target} &a{amount}"
+history-footer: "{prefix} &6End of history"
+no-history: "{prefix} &cYou have no recorded payouts."
+no-permission-history-others: "{prefix} &cYou don't have permission to view other players' payout history."

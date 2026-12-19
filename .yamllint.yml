@@ -1,0 +1,30 @@
+---
+extends: default
+
+rules:
+  # Long lines are common in GitHub Actions and plugin configs
+  line-length:
+    max: 200
+    level: warning
+
+  # Allow 'true'/'false' as booleans; don't flag 'on:' as a map key
+  truthy:
+    allowed-values: ['true', 'false']
+    check-keys: false
+
+  # Not all files need a document-start marker (---)
+  document-start:
+    present: false
+
+  # Allow slightly more flexibility inside braces/brackets
+  braces:
+    max-spaces-inside: 1
+  brackets:
+    max-spaces-inside: 1
+
+  # Comments after content need only 1 space
+  comments:
+    min-spaces-from-content: 1
+
+  # Indented comments are fine (common in GitHub Actions job steps)
+  comments-indentation: disable

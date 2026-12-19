@@ -1,0 +1,108 @@
+name: Smoke — Folia
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+
+jobs:
+  smoke:
+    name: "Folia ${{ matrix.mc }} / Java ${{ matrix.java }}"
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ 21, 25 ]
+        mc:   [ "1.21.1", "26.4.1" ]
+        exclude:
+          # Minecraft 26.x requires Java 25
+          - { mc: "26.4.1", java: 21 }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: "${{ matrix.java }}"
+          distribution: temurin
+
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: "${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}"
+          restore-keys: "${{ runner.os }}-maven-"
+
+      - name: Build plugin
+        run: mvn -B package -DskipTests -q
+
+      - name: Run unit tests
+        run: mvn -B test
+
+      - name: Fetch latest Folia ${{ matrix.mc }} build number
+        id: folia_build
+        run: |
+          BUILD=$(curl -sSf \
+            "https://api.papermc.io/v2/projects/folia/versions/${{ matrix.mc }}/builds" \
+            | jq -r '.builds[-1].build')
+          JAR=$(curl -sSf \
+            "https://api.papermc.io/v2/projects/folia/versions/${{ matrix.mc }}/builds" \
+            | jq -r '.builds[-1].downloads.application.name')
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "jar=$JAR"     >> "$GITHUB_OUTPUT"
+
+      - name: Download Folia
+        run: |
+          curl -sSfL \
+            "https://api.papermc.io/v2/projects/folia/versions/${{ matrix.mc }}/builds/${{ steps.folia_build.outputs.build }}/downloads/${{ steps.folia_build.outputs.jar }}" \
+            -o folia.jar
+
+      - name: Start Folia server and verify plugin loads
+        timeout-minutes: 2
+        run: |
+          mkdir -p server/plugins
+          echo "eula=true" > server/eula.txt
+          cp folia.jar server/
+          cp target/EzBounty-*.jar server/plugins/
+
+          # Minimal config — no Vault so only the YAML storage path is exercised
+          mkdir -p server/plugins/EzBounty
+          cat > server/plugins/EzBounty/config.yml <<'EOF'
+          storage:
+            type: yaml
+          bounty:
+            min-amount: 100
+          EOF
+
+          timeout 90 java -Xms256M -Xmx512M \
+            -jar server/folia.jar \
+            --nogui \
+            -W server \
+            2>&1 | tee server.log &
+
+          # Wait for "Enabling EzBounty" or timeout
+          for i in $(seq 1 60); do
+            sleep 2
+            if grep -q "Enabling EzBounty" server.log 2>/dev/null; then
+              echo "✓ EzBounty loaded successfully on Folia ${{ matrix.mc }}"
+              exit 0
+            fi
+            if grep -q "FAILED TO LOAD" server.log 2>/dev/null; then
+              echo "✗ Plugin failed to load — see server.log"
+              cat server.log
+              exit 1
+            fi
+          done
+
+          echo "✗ Timed out waiting for plugin load"
+          cat server.log
+          exit 1
+
+      - name: Upload server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "folia-${{ matrix.mc }}-java${{ matrix.java }}-server-log"
+          path: server.log

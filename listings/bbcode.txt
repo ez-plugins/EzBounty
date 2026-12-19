@@ -1,0 +1,115 @@
+[CENTER][SIZE=7][B]EzBounty[/B][/SIZE]
+
+Professional, feature-complete bounty system for Paper, Spigot, and Folia servers.[/CENTER]
+
+[IMG]https://i.ibb.co/Y43dxtqt/ez-bounty-active-bounties-gui.png[/IMG]
+
+[SIZE=5][B]Features[/B][/SIZE]
+
+[LIST]
+[*][B]Interactive GUI[/B] — Paginated bounty list, creation, info, and history screens
+[*][B]Multi-contributor Support[/B] — Multiple players can contribute to the same bounty
+[*][B]Bounty Withdraw[/B] — Contributors can reclaim their stake (optional configurable fee)
+[*][B]Auto-expiry[/B] — Bounties expire after a set number of hours, with full contributor refunds
+[*][B]Payout History[/B] — Paginated history GUI with timestamps
+[*][B]Player Statistics[/B] — Lifetime stats: bounties placed, total spent, total earned
+[*][B]Leaderboard[/B] — Top bounty earners GUI
+[*][B]Flexible Storage[/B] — YAML, SQLite, or MySQL via Jaloquent ORM
+[*][B]Vault Integration[/B] — Works with any Vault-compatible economy plugin
+[*][B]PlaceholderAPI[/B] — [ICODE]%ezbounty_*%[/ICODE] placeholders for scoreboards
+[*][B]Folia-compatible[/B] — Safe on threaded-region servers
+[*][B]Developer API[/B] — Events and BountyManager access for other plugins
+[/LIST]
+
+[SIZE=5][B]Requirements[/B][/SIZE]
+
+[LIST]
+[*]Java [B]21[/B] or [B]25[/B]
+[*]Paper / Spigot / Folia [B]1.21.x[/B]
+[*][URL='https://www.spigotmc.org/resources/vault.34315/']Vault[/URL] 1.7.1+
+[*]Any Vault-compatible economy plugin
+[*][URL='https://www.spigotmc.org/resources/placeholderapi.6245/']PlaceholderAPI[/URL] (optional)
+[/LIST]
+
+[SIZE=5][B]Installation[/B][/SIZE]
+
+[LIST=1]
+[*]Place [FONT=Courier New]EzBounty-2.0.0.jar[/FONT] in your [FONT=Courier New]plugins[/FONT] folder
+[*]Ensure Vault and an economy plugin are installed
+[*]Restart the server
+[*]Configure [FONT=Courier New]plugins/EzBounty/config.yml[/FONT] as needed
+[*]Run [ICODE]/bounty reload[/ICODE] to apply config changes without a full restart
+[/LIST]
+
+[SIZE=5][B]Storage[/B][/SIZE]
+
+[SIZE=4][B]YAML (default — no database required)[/B][/SIZE]
+[CODE]storage:
+  type: yaml[/CODE]
+
+[SIZE=4][B]SQLite (embedded — no server required)[/B][/SIZE]
+[CODE]storage:
+  type: sqlite[/CODE]
+The database file is created automatically at [FONT=Courier New]plugins/EzBounty/data.db[/FONT].
+
+[SIZE=4][B]MySQL[/B][/SIZE]
+[CODE]storage:
+  type: mysql
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: secret
+    pool:
+      maximum-pool-size: 10
+      minimum-idle: 2[/CODE]
+Both [FONT=Courier New]sqlite[/FONT] and [FONT=Courier New]mysql[/FONT] use Jaloquent ORM with automatic schema migrations.
+
+[SIZE=5][B]Commands[/B][/SIZE]
+
+[LIST]
+[*][ICODE]/bounty[/ICODE] — Open the bounty list GUI ([FONT=Courier New]ezbounty.use[/FONT])
+[*][ICODE]/bounty list[/ICODE] — List active bounties in chat ([FONT=Courier New]ezbounty.use[/FONT])
+[*][ICODE]/bounty create <player> <amount>[/ICODE] — Place a new bounty ([FONT=Courier New]ezbounty.create[/FONT])
+[*][ICODE]/bounty add <player> <amount>[/ICODE] — Add to an existing bounty ([FONT=Courier New]ezbounty.create[/FONT])
+[*][ICODE]/bounty info <player>[/ICODE] — View bounty details ([FONT=Courier New]ezbounty.use[/FONT])
+[*][ICODE]/bounty withdraw <player>[/ICODE] — Withdraw your contribution ([FONT=Courier New]ezbounty.withdraw[/FONT])
+[*][ICODE]/bounty stats [player][/ICODE] — View player statistics ([FONT=Courier New]ezbounty.stats[/FONT])
+[*][ICODE]/bounty leaderboard[/ICODE] — View top earners ([FONT=Courier New]ezbounty.use[/FONT])
+[*][ICODE]/bounty history [player] [page][/ICODE] — Browse payout history ([FONT=Courier New]ezbounty.use[/FONT])
+[*][ICODE]/bounty setamount <player> <amount>[/ICODE] — Admin: override total ([FONT=Courier New]ezbounty.admin.setamount[/FONT])
+[*][ICODE]/bounty remove <player>[/ICODE] — Admin: remove a bounty ([FONT=Courier New]ezbounty.admin.remove[/FONT])
+[*][ICODE]/bounty reload[/ICODE] — Admin: reload config ([FONT=Courier New]ezbounty.admin[/FONT])
+[/LIST]
+
+Aliases: [ICODE]/bounties[/ICODE], [ICODE]/b[/ICODE]
+
+[SIZE=5][B]Permissions[/B][/SIZE]
+
+[LIST]
+[*][FONT=Courier New]ezbounty.use[/FONT] — View bounties and open GUI (default: true)
+[*][FONT=Courier New]ezbounty.create[/FONT] — Place and contribute to bounties (default: true)
+[*][FONT=Courier New]ezbounty.claim[/FONT] — Claim bounty rewards on kill (default: true)
+[*][FONT=Courier New]ezbounty.withdraw[/FONT] — Withdraw own contributions (default: true)
+[*][FONT=Courier New]ezbounty.stats[/FONT] — View bounty statistics (default: true)
+[*][FONT=Courier New]ezbounty.exempt[/FONT] — Prevent bounties being placed on this player (default: false)
+[*][FONT=Courier New]ezbounty.admin[/FONT] — Admin commands and reload (default: op)
+[*][FONT=Courier New]ezbounty.admin.remove[/FONT] — Force-remove bounties (default: op)
+[*][FONT=Courier New]ezbounty.admin.setamount[/FONT] — Override bounty totals (default: op)
+[/LIST]
+
+[SIZE=5][B]PlaceholderAPI[/B][/SIZE]
+
+[LIST]
+[*][ICODE]%ezbounty_has_bounty%[/ICODE] — [FONT=Courier New]true[/FONT] if the player has a bounty
+[*][ICODE]%ezbounty_bounty_amount%[/ICODE] — Formatted bounty amount
+[*][ICODE]%ezbounty_bounty_contributors%[/ICODE] — Number of contributors
+[*][ICODE]%ezbounty_total_earned%[/ICODE] — Total lifetime earnings from claims
+[*][ICODE]%ezbounty_total_spent%[/ICODE] — Total lifetime expenditure on bounties
+[*][ICODE]%ezbounty_bounties_placed%[/ICODE] — Total bounties placed
+[*][ICODE]%ezbounty_top_1_name%[/ICODE] – [ICODE]%ezbounty_top_10_name%[/ICODE] — Leaderboard names
+[*][ICODE]%ezbounty_top_1_amount%[/ICODE] – [ICODE]%ezbounty_top_10_amount%[/ICODE] — Leaderboard amounts
+[/LIST]
+
+[URL='https://modrinth.com/collection/Q98Ov6dA'][IMG]https://i.ibb.co/PzfjNjh0/ezplugins-try-other-plugins.png[/IMG][/URL]

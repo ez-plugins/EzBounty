@@ -1,0 +1,120 @@
+# EzBounty
+
+Professional, feature-complete bounty system for Paper, Spigot, and Folia servers.
+
+![Bounty plugin active bounties GUI](https://i.ibb.co/Y43dxtqt/ez-bounty-active-bounties-gui.png)
+
+## Features
+
+- **Interactive GUI** — Paginated bounty list, creation, info, and history screens
+- **Multi-contributor Support** — Multiple players can contribute to the same bounty
+- **Bounty Withdraw** — Contributors can reclaim their stake (optional configurable fee)
+- **Auto-expiry** — Bounties expire after a set number of hours, with full contributor refunds
+- **Payout History** — Paginated history GUI with timestamps
+- **Player Statistics** — Lifetime stats: bounties placed, total spent, total earned
+- **Leaderboard** — Top bounty earners GUI
+- **Flexible Storage** — YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
+- **Vault Integration** — Works with any Vault-compatible economy plugin
+- **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards
+- **Folia-compatible** — Safe on threaded-region servers (Folia)
+- **Developer API** — Events and `BountyManager` access for other plugins
+
+## Requirements
+
+- Java **21** or **25**
+- Paper / Spigot / Folia **1.21.x**
+- [Vault](https://www.spigotmc.org/resources/vault.34315/) 1.7.1+
+- Any Vault-compatible economy plugin
+- [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) *(optional)*
+
+## Installation
+
+1. Place `EzBounty-2.0.0.jar` in your `plugins` folder
+2. Ensure Vault and an economy plugin are installed
+3. Restart the server
+4. Configure `plugins/EzBounty/config.yml` as needed
+5. Run `/bounty reload` to apply config changes without a full restart
+
+## Storage
+
+### YAML (default — no database required)
+
+```yaml
+storage:
+  type: yaml
+```
+
+### SQLite (embedded — no server required)
+
+```yaml
+storage:
+  type: sqlite
+```
+
+The database file is created automatically at `plugins/EzBounty/data.db`.
+
+### MySQL
+
+```yaml
+storage:
+  type: mysql
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: secret
+    pool:
+      maximum-pool-size: 10
+      minimum-idle: 2
+```
+
+Both `sqlite` and `mysql` use Jaloquent ORM with automatic schema migrations.
+
+## Commands
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/bounty` | Open the bounty list GUI | `ezbounty.use` |
+| `/bounty list` | List active bounties in chat | `ezbounty.use` |
+| `/bounty create <player> <amount>` | Place a new bounty | `ezbounty.create` |
+| `/bounty add <player> <amount>` | Add to an existing bounty | `ezbounty.create` |
+| `/bounty info <player>` | View bounty details | `ezbounty.use` |
+| `/bounty withdraw <player>` | Withdraw your contribution | `ezbounty.withdraw` |
+| `/bounty stats [player]` | View player statistics | `ezbounty.stats` |
+| `/bounty leaderboard` | View top earners | `ezbounty.use` |
+| `/bounty history [player] [page]` | Browse payout history | `ezbounty.use` |
+| `/bounty setamount <player> <amount>` | Admin: override total | `ezbounty.admin.setamount` |
+| `/bounty remove <player>` | Admin: remove a bounty | `ezbounty.admin.remove` |
+| `/bounty reload` | Admin: reload config | `ezbounty.admin` |
+
+Aliases: `/bounties`, `/b`
+
+## Permissions
+
+| Node | Default | Description |
+|------|---------|-------------|
+| `ezbounty.use` | true | View bounties and open GUI |
+| `ezbounty.create` | true | Place and contribute to bounties |
+| `ezbounty.claim` | true | Claim bounty rewards on kill |
+| `ezbounty.withdraw` | true | Withdraw own contributions |
+| `ezbounty.stats` | true | View bounty statistics |
+| `ezbounty.exempt` | false | Prevent bounties being placed on this player |
+| `ezbounty.admin` | op | Admin commands and reload |
+| `ezbounty.admin.remove` | op | Force-remove bounties |
+| `ezbounty.admin.setamount` | op | Override bounty totals |
+
+## PlaceholderAPI
+
+| Placeholder | Description |
+|-------------|-------------|
+| `%ezbounty_has_bounty%` | `true` if the player has a bounty |
+| `%ezbounty_bounty_amount%` | Formatted bounty amount |
+| `%ezbounty_bounty_contributors%` | Number of contributors |
+| `%ezbounty_total_earned%` | Total lifetime earnings |
+| `%ezbounty_total_spent%` | Total lifetime expenditure |
+| `%ezbounty_bounties_placed%` | Total bounties placed |
+| `%ezbounty_top_1_name%` – `%ezbounty_top_10_name%` | Leaderboard name |
+| `%ezbounty_top_1_amount%` – `%ezbounty_top_10_amount%` | Leaderboard amount |
+
+[![Try the other Minecraft plugins in the EzPlugins series](https://i.ibb.co/PzfjNjh0/ezplugins-try-other-plugins.png)](https://modrinth.com/collection/Q98Ov6dA)

@@ -1,0 +1,102 @@
+name: Smoke — Paper
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+
+jobs:
+  smoke:
+    name: "Paper ${{ matrix.mc }} / Java ${{ matrix.java }}"
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ 21, 25 ]
+        mc:   [ "1.21.1", "26.4.1" ]
+        exclude:
+          # Minecraft 26.x requires Java 25
+          - { mc: "26.4.1", java: 21 }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: "${{ matrix.java }}"
+          distribution: temurin
+
+      - name: Build plugin
+        run: mvn -B package -DskipTests -q
+
+      # ── unit tests (MockBukkit) ─────────────────────────────────────────────
+      - name: Run unit tests
+        run: mvn -B test
+
+      # ── server startup smoke test ──────────────────────────────────────────
+      - name: Fetch latest Paper ${{ matrix.mc }} build number
+        id: paper_build
+        run: |
+          BUILD=$(curl -sSf \
+            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds" \
+            | jq -r '.builds[-1].build')
+          JAR=$(curl -sSf \
+            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds" \
+            | jq -r '.builds[-1].downloads.application.name')
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "jar=$JAR"     >> "$GITHUB_OUTPUT"
+
+      - name: Download Paper
+        run: |
+          curl -sSfL \
+            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds/${{ steps.paper_build.outputs.build }}/downloads/${{ steps.paper_build.outputs.jar }}" \
+            -o paper.jar
+
+      - name: Start Paper server and verify plugin loads
+        timeout-minutes: 2
+        run: |
+          mkdir -p server/plugins
+          echo "eula=true" > server/eula.txt
+          cp paper.jar server/
+          cp target/EzBounty-*.jar server/plugins/
+
+          # Disable Vault/economy check so the server actually loads the plugin
+          cat > server/plugins/EzBounty/config.yml <<'EOF'
+          storage:
+            type: yaml
+          bounty:
+            min-amount: 100
+          EOF
+
+          timeout 90 java -Xms256M -Xmx512M \
+            -jar server/paper.jar \
+            --nogui \
+            -W server \
+            2>&1 | tee server.log &
+
+          # Wait for "Enabling EzBounty" or timeout
+          for i in $(seq 1 60); do
+            sleep 2
+            if grep -q "Enabling EzBounty" server.log 2>/dev/null; then
+              echo "✓ EzBounty loaded successfully on Paper ${{ matrix.mc }}"
+              exit 0
+            fi
+            if grep -q "FAILED TO LOAD" server.log 2>/dev/null; then
+              echo "✗ Plugin failed to load — see server.log"
+              cat server.log
+              exit 1
+            fi
+          done
+
+          echo "✗ Timed out waiting for plugin load"
+          cat server.log
+          exit 1
+
+      - name: Upload server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "paper-${{ matrix.mc }}-java${{ matrix.java }}-server-log"
+          path: server.log

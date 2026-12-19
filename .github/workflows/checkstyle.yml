@@ -1,0 +1,33 @@
+name: Code Style
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'src/**/*.java'
+      - 'checkstyle.xml'
+      - 'pom.xml'
+      - '.github/workflows/checkstyle.yml'
+  pull_request:
+    paths:
+      - 'src/**/*.java'
+      - 'checkstyle.xml'
+      - 'pom.xml'
+
+jobs:
+  checkstyle:
+    name: Checkstyle
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Run Checkstyle
+        run: mvn -B checkstyle:check -q

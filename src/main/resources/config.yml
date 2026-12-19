@@ -1,0 +1,137 @@
+# EzBounty Configuration
+# Professional bounty system with GUI and flexible storage
+
+# Storage configuration
+storage:
+  # Storage type: yaml, sqlite, or mysql
+  # yaml  — flat file (no external database required, good for small servers)
+  # sqlite — embedded SQLite database via Jaloquent (no server required)
+  # mysql  — external MySQL/MariaDB via Jaloquent + HikariCP connection pool
+  type: yaml
+  
+  # SQLite configuration (only used if type is sqlite)
+  # The database file is placed in plugins/EzBounty/data.db automatically.
+  # No additional settings are required for SQLite.
+
+  # MySQL configuration (only used if type is mysql)
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: password
+    table-prefix: ezbounty_
+    # Connection pool settings (HikariCP)
+    pool:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+# Bounty settings
+bounty:
+  # Minimum bounty amount that can be placed
+  min-amount: 100.0
+  # Maximum bounty amount that can be placed (set to -1 for no limit)
+  max-amount: 1000000.0
+  # Maximum total bounty per player (set to -1 for no limit)
+  max-total-per-player: 5000000.0
+  # Whether players can place bounties on themselves
+  allow-self-bounty: false
+  # Cooldown in seconds between placing bounties (0 to disable)
+  create-cooldown: 60
+  # Tax percentage taken from bounty when collected (0-100)
+  tax-percentage: 0.0
+  # Whether to announce bounty creation in chat
+  announce-create: true
+  # Whether to announce bounty collection in chat
+  announce-collect: true
+  # Whether to refund bounty if target player is banned
+  refund-on-ban: true
+  # Minimum amount to add to existing bounty
+  min-add-amount: 50.0
+  # Hours until a bounty expires and contributors are refunded (0 = never expires)
+  expiry-hours: 0
+  # Worlds in which bounties cannot be placed or claimed (empty = all worlds allowed)
+  blacklisted-worlds: []
+  # Fee percentage deducted when a contributor withdraws their bounty (0-100)
+  withdraw-fee-percentage: 0.0
+  # Max active bounties a single player may place at the same time (0 = unlimited)
+  per-player-limit: 0
+
+# Anti-abuse: stops players farming bounties with friends or alt accounts.
+# A denied claim leaves the bounty on the target and tells the killer why.
+anti-abuse:
+  enabled: true
+  # Deny claims when killer and victim connect from the same IP address
+  block-same-ip: true
+  # Deny claims by a player who contributed to that bounty (stops refund loops)
+  block-contributor-claim: true
+  # Seconds before the same killer can claim a bounty on the same victim again (0 = off)
+  repeat-kill-cooldown: 3600
+  # Max bounties one player may claim per rolling hour (0 = unlimited)
+  max-claims-per-hour: 5
+
+# Notification settings
+notification:
+  # How kill/claim notifications are sent: CHAT, ACTIONBAR, TITLE, BOSSBAR
+  type: CHAT
+  # Settings for TITLE notification type
+  title:
+    # Fade in, stay, and fade out in ticks
+    fade-in: 10
+    stay: 60
+    fade-out: 10
+  # Settings for BOSSBAR notification type
+  bossbar:
+    # Duration in seconds before the bossbar disappears
+    duration: 5
+
+# GUI settings
+gui:
+  # Bounty list GUI
+  list:
+    title: "&6&lActive Bounties"
+    size: 54  # Must be a multiple of 9 (9, 18, 27, 36, 45, 54)
+    # Items per page (leave room for navigation buttons)
+    items-per-page: 45
+    
+  # Create bounty GUI
+  create:
+    title: "&6&lCreate Bounty"
+    
+  # Bounty info GUI
+  info:
+    title: "&6&lBounty Info"
+
+  # Payout history GUI (optional)
+  history:
+    title: "&6&lPayout History"
+    # Items per page for history GUI (leave empty to use gui.list.items-per-page)
+    items-per-page: 45
+    # Date format for history entries
+    date-format: "yyyy-MM-dd HH:mm"
+
+# Currency formatting
+currency:
+  # Symbol to display for currency
+  symbol: "$"
+  # Position of symbol (before or after)
+  symbol-position: before
+  # Decimal places to display
+  decimal-places: 2
+  # Thousands separator
+  thousands-separator: ","
+  # Decimal separator
+  decimal-separator: "."
+
+# Performance settings
+performance:
+  # How often to save data to storage (in ticks, 20 ticks = 1 second)
+  save-interval: 6000  # 5 minutes
+  # Whether to save data asynchronously
+  async-save: true
+
+# Debug mode
+debug: false

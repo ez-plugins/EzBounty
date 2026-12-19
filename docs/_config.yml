@@ -1,0 +1,56 @@
+remote_theme: just-the-docs/just-the-docs
+
+title: EzBounty
+description: >-
+  Professional bounty system for Paper, Spigot, Folia and Purpur.
+  GUI-driven, multi-contributor bounties with Vault economy and PlaceholderAPI support.
+
+url: "https://ezframework.github.io"
+baseurl: "/EzBounty"
+
+color_scheme: ezbounty
+heading_anchors: true
+
+aux_links:
+  "GitHub":
+    - "https://github.com/EzFramework/EzBounty"
+  "Releases":
+    - "https://github.com/EzFramework/EzBounty/releases"
+aux_links_new_tab: true
+
+nav_sort: case_insensitive
+nav_external_links:
+  - title: Changelog
+    url: "https://github.com/EzFramework/EzBounty/releases"
+    hide_icon: false
+
+search_enabled: true
+search:
+  heading_level: 2
+  previews: 2
+  preview_words_before: 3
+  preview_words_after: 7
+  tokenizer_separator: /[\s\-/]+/
+  rel_url: true
+  button: false
+
+back_to_top: true
+back_to_top_text: "Back to top"
+
+footer_content: >-
+  Copyright &copy; 2024&ndash;2026 Gyvex.
+  Distributed under the
+  <a href="https://github.com/EzFramework/EzBounty/blob/main/LICENSE">MIT License</a>.
+
+kramdown:
+  syntax_highlighter_opts:
+    block:
+      line_numbers: false
+
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
