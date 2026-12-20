@@ -8,7 +8,7 @@ storage:
   # sqlite — embedded SQLite database via Jaloquent (no server required)
   # mysql  — external MySQL/MariaDB via Jaloquent + HikariCP connection pool
   type: yaml
-  
+
   # SQLite configuration (only used if type is sqlite)
   # The database file is placed in plugins/EzBounty/data.db automatically.
   # No additional settings are required for SQLite.
@@ -96,11 +96,11 @@ gui:
     size: 54  # Must be a multiple of 9 (9, 18, 27, 36, 45, 54)
     # Items per page (leave room for navigation buttons)
     items-per-page: 45
-    
+
   # Create bounty GUI
   create:
     title: "&6&lCreate Bounty"
-    
+
   # Bounty info GUI
   info:
     title: "&6&lBounty Info"

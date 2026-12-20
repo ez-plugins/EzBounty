@@ -35,7 +35,7 @@ EzBounty registers the `ezbounty` expansion automatically.
 
 ## Usage example
 
-```
+```text
 You have a bounty of %ezbounty_bounty_amount% on your head!
 Total earned from bounties: %ezbounty_total_earned%
 ```

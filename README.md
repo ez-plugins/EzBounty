@@ -101,6 +101,7 @@ Aliases: `/bounties`, `/b`
 
 ### YAML (default)
 No external dependencies required:
+
 ```yaml
 storage:
   type: yaml
@@ -108,12 +109,14 @@ storage:
 
 ### SQLite
 Embedded file-based database at `plugins/EzBounty/data.db`:
+
 ```yaml
 storage:
   type: sqlite
 ```
 
 ### MySQL
+
 ```yaml
 storage:
   type: mysql

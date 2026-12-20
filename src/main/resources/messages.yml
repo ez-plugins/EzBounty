@@ -63,7 +63,6 @@ bounty-list-entry: "{prefix} <yellow>{target}: <green>{amount} <gray>({player})"
 bounty-list-footer: "{prefix} <gold>End of list"
 
 # History
-no-history: "{prefix} <red>No payout history found."
 
 # Stats
 stats-header: "{prefix} <gold>Stats for <yellow>{player}"
@@ -150,15 +149,8 @@ vault-not-found: "{prefix} &cVault or economy plugin not found. Economy features
 economy-error: "{prefix} &cAn error occurred while processing the transaction. Please try again later."
 storage-save-failed: "{prefix} &cFailed to save bounty data. Check server logs."
 storage-load-failed: "{prefix} &cFailed to load bounty data. Check server logs."
-mysql-connection-failed: "{prefix} &cFailed to connect to MySQL database. Check configuration."
-mysql-init-failed: "{prefix} &cFailed to initialize MySQL tables. Check database permissions."
 
 # Usage messages
-usage-bounty: "{prefix} &eUsage: /bounty [list|create|add|info|remove|withdraw|stats|leaderboard|setamount] [args]"
-usage-bounty-create: "{prefix} &eUsage: /bounty create <player> <amount>"
-usage-bounty-add: "{prefix} &eUsage: /bounty add <player> <amount>"
-usage-bounty-info: "{prefix} &eUsage: /bounty info <player>"
-usage-bounty-remove: "{prefix} &eUsage: /bounty remove <player>"
 usage-bounty-withdraw: "{prefix} &eUsage: /bounty withdraw <player>"
 usage-bounty-stats: "{prefix} &eUsage: /bounty stats [player]"
 usage-bounty-setamount: "{prefix} &eUsage: /bounty setamount <player> <amount>"
@@ -166,7 +158,7 @@ mysql-connection-failed: "{prefix} &cFailed to connect to MySQL database!"
 mysql-init-failed: "{prefix} &cFailed to initialize MySQL tables!"
 
 # Usage messages
- 
+
 usage-bounty-create: "&eUsage: /bounty create <player> <amount>"
 usage-bounty-add: "&eUsage: /bounty add <player> <amount>"
 usage-bounty-info: "&eUsage: /bounty info <player>"
