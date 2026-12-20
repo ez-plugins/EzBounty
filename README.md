@@ -180,7 +180,7 @@ Three GitHub Actions workflows run on every push and pull request:
 | Workflow | Server | Java matrix |
 |----------|--------|-------------|
 | `smoke-paper.yml` | Paper 1.21.1 | 21, 25 |
-| `smoke-spigot.yml` | Build against Spigot API | 21, 25 |
+| `smoke-spigot.yml` | Spigot 1.21.11, 26.4.1 (BuildTools, with Vault + EssentialsX) | 21, 25 |
 | `ci.yml` | Build + tests (1.21, 26.4) | 21, 25 |
 | `smoke-folia.yml` | Folia 1.21.11, 26.3 | 21, 25 |
 
