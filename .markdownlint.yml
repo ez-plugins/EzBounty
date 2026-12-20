@@ -21,3 +21,6 @@ MD024:
 # MD025 — single-title: Jekyll front matter `title:` duplicates the page H1 by design
 MD025:
   front_matter_title: ""
+
+# MD060 — table-column-style: compact tables are used throughout (rule added in newer markdownlint)
+MD060: false
