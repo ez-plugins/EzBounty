@@ -66,11 +66,11 @@ jobs:
             min-amount: 100
           EOF
 
-          timeout 90 java -Xms256M -Xmx512M \
-            -jar server/folia.jar \
+          # Run from inside server/ so eula.txt and plugins/ are picked up
+          (cd server && timeout 90 java -Xms256M -Xmx512M \
+            -jar folia.jar \
             --nogui \
-            -W server \
-            2>&1 | tee server.log &
+            2>&1 | tee ../server.log) &
 
           # Wait for "Enabling EzBounty" or timeout
           for i in $(seq 1 60); do
