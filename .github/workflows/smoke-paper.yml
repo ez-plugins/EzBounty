@@ -36,23 +36,13 @@ jobs:
         run: mvn -B test
 
       # ── server startup smoke test ──────────────────────────────────────────
-      - name: Fetch latest Paper ${{ matrix.mc }} build number
-        id: paper_build
+      - name: Download latest Paper ${{ matrix.mc }}
         run: |
-          BUILD=$(curl -sSf \
-            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds" \
-            | jq -r '.builds[-1].build')
-          JAR=$(curl -sSf \
-            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds" \
-            | jq -r '.builds[-1].downloads.application.name')
-          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "jar=$JAR"     >> "$GITHUB_OUTPUT"
-
-      - name: Download Paper
-        run: |
-          curl -sSfL \
-            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds/${{ steps.paper_build.outputs.build }}/downloads/${{ steps.paper_build.outputs.jar }}" \
-            -o paper.jar
+          # PaperMC's v2 download API was retired; use the Fill v3 API.
+          URL=$(curl -sSf \
+            "https://fill.papermc.io/v3/projects/paper/versions/${{ matrix.mc }}/builds/latest" \
+            | jq -r '.downloads["server:default"].url')
+          curl -sSfL "$URL" -o paper.jar
 
       - name: Start Paper server and verify plugin loads
         timeout-minutes: 2
