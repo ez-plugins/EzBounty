@@ -8,7 +8,12 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.profile.PlayerProfile;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.ClickType;
@@ -159,6 +164,31 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
         unregisterOpenInventory(player.getUniqueId());
     }
     
+    /**
+     * Hides vanilla-generated tooltip lines (attribute modifiers such as "+6 Attack Damage",
+     * and the extra profile line newer clients add to player heads) so GUI items only show
+     * the plugin's own text.
+     */
+    /**
+     * Sets the owner of a player head. Uses a profile that carries the player's name when it
+     * is known: a name-less profile makes recent clients add a stray "Dynamic" line to the
+     * tooltip. Falls back to {@link SkullMeta#setOwningPlayer} when the name is unknown.
+     */
+    protected static void setSkullOwner(SkullMeta meta, OfflinePlayer player) {
+        String name = player.getName();
+        if (name == null) {
+            meta.setOwningPlayer(player);
+            return;
+        }
+        PlayerProfile profile = Bukkit.createPlayerProfile(player.getUniqueId(), name);
+        meta.setOwnerProfile(profile);
+    }
+
+    protected static void hideVanillaTooltip(ItemMeta meta) {
+        if (meta == null) return;
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+    }
+
     protected Inventory createInventory(String title, int size) {
         String safeTitle = title == null ? "" : ChatColor.translateAlternateColorCodes('&', title);
         return Bukkit.createInventory(this, size, safeTitle);

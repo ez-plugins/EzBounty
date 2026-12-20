@@ -152,7 +152,8 @@ public class BountyListGUI extends BaseGUI {
         OfflinePlayer target = Bukkit.getOfflinePlayer(bounty.getTargetUuid());
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) item.getItemMeta();
-        meta.setOwningPlayer(target);
+        setSkullOwner(meta, target);
+        hideVanillaTooltip(meta);
 
         meta.setDisplayName(messages.getMessage("gui-bounty-item-name",
             MessageUtil.placeholders()
