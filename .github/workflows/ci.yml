@@ -33,6 +33,19 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # MockBukkit has no release for Minecraft 26.4 yet, so build the pinned commit
+      # (the pom's mockbukkit.version `dev-<sha>` matches what a local build publishes).
+      - name: Build MockBukkit 26.4 from source
+        if: matrix.profile == 'paper-26.4'
+        env:
+          MOCKBUKKIT_REF: 0be79e60abe7aff020ddda097034a3119e835ad2
+        run: |
+          git clone https://github.com/MockBukkit/MockBukkit.git "$RUNNER_TEMP/MockBukkit"
+          git -C "$RUNNER_TEMP/MockBukkit" checkout --detach "$MOCKBUKKIT_REF"
+          # Keep the published version at dev-<7 chars> regardless of repo size
+          git -C "$RUNNER_TEMP/MockBukkit" config core.abbrev 7
+          (cd "$RUNNER_TEMP/MockBukkit" && ./gradlew --no-daemon -x test publishToMavenLocal)
+
       - name: Verify (checkstyle, tests, package)
         run: mvn -B -ntp ${{ matrix.args }} verify
 
