@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         java: [ 21, 25 ]
-        mc:   [ "1.21.1", "26.4.1" ]
+        mc: [ "1.21.1", "26.4.1" ]
         exclude:
           # Minecraft 26.x requires Java 25
           - { mc: "26.4.1", java: 21 }
@@ -36,23 +36,13 @@ jobs:
         run: mvn -B test
 
       # ── server startup smoke test ──────────────────────────────────────────
-      - name: Fetch latest Paper ${{ matrix.mc }} build number
-        id: paper_build
+      - name: Download latest Paper ${{ matrix.mc }}
         run: |
-          BUILD=$(curl -sSf \
-            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds" \
-            | jq -r '.builds[-1].build')
-          JAR=$(curl -sSf \
-            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds" \
-            | jq -r '.builds[-1].downloads.application.name')
-          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "jar=$JAR"     >> "$GITHUB_OUTPUT"
-
-      - name: Download Paper
-        run: |
-          curl -sSfL \
-            "https://api.papermc.io/v2/projects/paper/versions/${{ matrix.mc }}/builds/${{ steps.paper_build.outputs.build }}/downloads/${{ steps.paper_build.outputs.jar }}" \
-            -o paper.jar
+          # PaperMC's v2 download API was retired; use the Fill v3 API.
+          URL=$(curl -sSf \
+            "https://fill.papermc.io/v3/projects/paper/versions/${{ matrix.mc }}/builds/latest" \
+            | jq -r '.downloads["server:default"].url')
+          curl -sSfL "$URL" -o paper.jar
 
       - name: Start Paper server and verify plugin loads
         timeout-minutes: 2
@@ -63,6 +53,7 @@ jobs:
           cp target/EzBounty-*.jar server/plugins/
 
           # Disable Vault/economy check so the server actually loads the plugin
+          mkdir -p server/plugins/EzBounty
           cat > server/plugins/EzBounty/config.yml <<'EOF'
           storage:
             type: yaml
@@ -70,11 +61,11 @@ jobs:
             min-amount: 100
           EOF
 
-          timeout 90 java -Xms256M -Xmx512M \
-            -jar server/paper.jar \
+          # Run from inside server/ so eula.txt and plugins/ are picked up
+          (cd server && timeout 90 java -Xms256M -Xmx512M \
+            -jar paper.jar \
             --nogui \
-            -W server \
-            2>&1 | tee server.log &
+            2>&1 | tee ../server.log) &
 
           # Wait for "Enabling EzBounty" or timeout
           for i in $(seq 1 60); do

@@ -14,10 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         java: [ 21, 25 ]
-        mc:   [ "1.21.1", "26.4.1" ]
+        mc: [ "1.21.11", "26.3" ]
         exclude:
           # Minecraft 26.x requires Java 25
-          - { mc: "26.4.1", java: 21 }
+          - { mc: "26.3", java: 21 }
 
     steps:
       - uses: actions/checkout@v4
@@ -41,23 +41,13 @@ jobs:
       - name: Run unit tests
         run: mvn -B test
 
-      - name: Fetch latest Folia ${{ matrix.mc }} build number
-        id: folia_build
+      - name: Download latest Folia ${{ matrix.mc }}
         run: |
-          BUILD=$(curl -sSf \
-            "https://api.papermc.io/v2/projects/folia/versions/${{ matrix.mc }}/builds" \
-            | jq -r '.builds[-1].build')
-          JAR=$(curl -sSf \
-            "https://api.papermc.io/v2/projects/folia/versions/${{ matrix.mc }}/builds" \
-            | jq -r '.builds[-1].downloads.application.name')
-          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "jar=$JAR"     >> "$GITHUB_OUTPUT"
-
-      - name: Download Folia
-        run: |
-          curl -sSfL \
-            "https://api.papermc.io/v2/projects/folia/versions/${{ matrix.mc }}/builds/${{ steps.folia_build.outputs.build }}/downloads/${{ steps.folia_build.outputs.jar }}" \
-            -o folia.jar
+          # PaperMC's v2 download API was retired; use the Fill v3 API.
+          URL=$(curl -sSf \
+            "https://fill.papermc.io/v3/projects/folia/versions/${{ matrix.mc }}/builds/latest" \
+            | jq -r '.downloads["server:default"].url')
+          curl -sSfL "$URL" -o folia.jar
 
       - name: Start Folia server and verify plugin loads
         timeout-minutes: 2
@@ -76,11 +66,11 @@ jobs:
             min-amount: 100
           EOF
 
-          timeout 90 java -Xms256M -Xmx512M \
-            -jar server/folia.jar \
+          # Run from inside server/ so eula.txt and plugins/ are picked up
+          (cd server && timeout 90 java -Xms256M -Xmx512M \
+            -jar folia.jar \
             --nogui \
-            -W server \
-            2>&1 | tee server.log &
+            2>&1 | tee ../server.log) &
 
           # Wait for "Enabling EzBounty" or timeout
           for i in $(seq 1 60); do

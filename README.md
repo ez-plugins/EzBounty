@@ -101,6 +101,7 @@ Aliases: `/bounties`, `/b`
 
 ### YAML (default)
 No external dependencies required:
+
 ```yaml
 storage:
   type: yaml
@@ -108,12 +109,14 @@ storage:
 
 ### SQLite
 Embedded file-based database at `plugins/EzBounty/data.db`:
+
 ```yaml
 storage:
   type: sqlite
 ```
 
 ### MySQL
+
 ```yaml
 storage:
   type: mysql
@@ -179,7 +182,7 @@ Three GitHub Actions workflows run on every push and pull request:
 | `smoke-paper.yml` | Paper 1.21.1 | 21, 25 |
 | `smoke-spigot.yml` | Build against Spigot API | 21, 25 |
 | `ci.yml` | Build + tests (1.21, 26.4) | 21, 25 |
-| `smoke-folia.yml` | Folia 1.21.1 | 21, 25 |
+| `smoke-folia.yml` | Folia 1.21.11, 26.3 | 21, 25 |
 
 ---
 

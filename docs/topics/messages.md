@@ -156,7 +156,7 @@ message — only the ones that make sense for a given event are provided.
 
 After editing `messages.yml` you can reload without a server restart:
 
-```
+```text
 /bounty reload
 ```
 

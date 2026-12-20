@@ -46,7 +46,7 @@ Install both JARs into `plugins/` as well if you want economy and placeholder su
 
 Start (or restart) your server. EzBounty will generate:
 
-```
+```text
 plugins/
 └── EzBounty/
     ├── config.yml
@@ -62,7 +62,7 @@ See [Configuration](configuration.md) for a full reference.
 
 After editing the config you can reload without a full restart:
 
-```
+```text
 /bounty reload
 ```
 
