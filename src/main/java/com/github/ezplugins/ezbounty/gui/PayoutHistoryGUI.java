@@ -143,7 +143,8 @@ public class PayoutHistoryGUI extends BaseGUI {
         OfflinePlayer target = Bukkit.getOfflinePlayer(record.getTargetUuid());
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) item.getItemMeta();
-        meta.setOwningPlayer(target);
+        setSkullOwner(meta, target);
+        hideVanillaTooltip(meta);
 
         String name = target.getName() != null ? target.getName() : record.getTargetUuid().toString();
         meta.setDisplayName(messages.getMessage("gui-bounty-item-name",

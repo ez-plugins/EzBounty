@@ -13,7 +13,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -51,16 +50,17 @@ public class LeaderboardGUI extends BaseGUI {
             ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
             SkullMeta meta = (SkullMeta) skull.getItemMeta();
             if (meta != null) {
-                meta.setOwningPlayer(op);
+                setSkullOwner(meta, op);
+                hideVanillaTooltip(meta);
                 meta.setDisplayName(messages.getMessage("gui-leaderboard-item-name",
                     MessageUtil.placeholders()
                         .add("rank", String.valueOf(rank))
                         .add("player", name)
                         .build()));
-                meta.setLore(Arrays.asList(messages.getMessage("gui-leaderboard-item-lore",
+                meta.setLore(messages.getMessageList("gui-leaderboard-item-lore",
                     MessageUtil.placeholders()
                         .add("amount", currency.format(entry.getValue()))
-                        .build())));
+                        .build()));
                 skull.setItemMeta(meta);
             }
             inv.setItem(i, skull);

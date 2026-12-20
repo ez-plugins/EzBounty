@@ -22,6 +22,11 @@
 - The new `anti-abuse` section in `config.yml` is enabled by default; tune the limits to your server. Review it if your players legitimately share an IP (e.g. households or networks).
 - Admins can bypass bounty placement and claiming per player with `ezbounty.exempt`.
 
+### Fixes
+
+- Leaderboard entries showed the earned amount wrapped in square brackets (`[Total earned: ...]`).
+- Player heads showed a stray "Dynamic" tooltip line on Minecraft 26.x clients, and the claimed-bounties icon in the stats GUI showed vanilla sword attribute lines ("+6 Attack Damage"). Both are now hidden.
+
 ### Under the hood
 
 - Package renamed to `com.github.ezplugins.ezbounty` (relevant to API users).

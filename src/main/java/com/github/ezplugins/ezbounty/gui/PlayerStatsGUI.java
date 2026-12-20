@@ -47,7 +47,8 @@ public class PlayerStatsGUI extends BaseGUI {
         ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
         if (skullMeta != null) {
-            skullMeta.setOwningPlayer(target);
+            setSkullOwner(skullMeta, target);
+            hideVanillaTooltip(skullMeta);
             skullMeta.setDisplayName(messages.getMessage("gui-stats-player-name",
                 MessageUtil.placeholders().add("player",
                     target.getName() != null ? target.getName() : "Unknown").build()));
@@ -97,6 +98,8 @@ public class PlayerStatsGUI extends BaseGUI {
                 MessageUtil.placeholders()
                     .add("amount", currency.format(bountyManager.getTotalPaidOut(uuid)))
                     .build())));
+            // Hide the vanilla "When in Main Hand: +6 Attack Damage ..." tooltip lines
+            hideVanillaTooltip(claimedMeta);
             claimedItem.setItemMeta(claimedMeta);
         }
         inv.setItem(14, claimedItem);

@@ -2,7 +2,7 @@
 
 Professional, feature-complete bounty system for Paper, Spigot, and Folia servers.
 
-![Bounty plugin active bounties GUI](https://i.ibb.co/Y43dxtqt/ez-bounty-active-bounties-gui.png)
+![EzBounty](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/1-hero.png)
 
 ## Features
 
@@ -18,6 +18,22 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 - **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards
 - **Folia-compatible** — Safe on threaded-region servers (Folia)
 - **Developer API** — Events and `BountyManager` access for other plugins
+
+## Screenshots
+
+![Active bounties](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/2-bounty-list.png)
+
+![Bounty details and contributors](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/3-bounty-details.png)
+
+![Create a bounty](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/4-create-bounty.png)
+
+![Hunter leaderboard](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/5-leaderboard.png)
+
+![Player statistics](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/6-statistics.png)
+
+![Payout history](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/7-payout-history.png)
+
+![Commands and chat feedback](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/8-commands-and-chat.png)
 
 ## Requirements
 

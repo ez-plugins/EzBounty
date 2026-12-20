@@ -45,7 +45,8 @@ public class BountyInfoGUI extends BaseGUI {
 
         ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
-        skullMeta.setOwningPlayer(target);
+        setSkullOwner(skullMeta, target);
+        hideVanillaTooltip(skullMeta);
         String targetName = target.getName() != null ? target.getName() : "Unknown";
         skullMeta.setDisplayName(messages.getMessage("gui-info-target",
             MessageUtil.placeholders().add("target", targetName).build()));
