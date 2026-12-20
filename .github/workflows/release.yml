@@ -3,6 +3,11 @@ name: Release
 on:
   push:
     tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release (e.g. v2.0.0)'
+        required: true
 
 permissions:
   contents: write
@@ -12,6 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Resolve version
+        id: meta
+        run: |
+          REF="${{ github.event.inputs.tag || github.ref_name }}"
+          [[ "$REF" == v* ]] || REF="v${REF}"
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "version=${REF#v}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
@@ -22,16 +38,55 @@ jobs:
       - name: Check tag matches pom version
         run: |
           VERSION=$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)
-          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match pom version $VERSION"
+          if [ "v$VERSION" != "${{ steps.meta.outputs.ref }}" ]; then
+            echo "Tag ${{ steps.meta.outputs.ref }} does not match pom version $VERSION"
             exit 1
           fi
 
       - name: Build
         run: mvn -B -ntp verify
 
+      - name: Extract changelog for this version
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          NOTES=$(awk -v v="$VERSION" '
+            /^## / && p { exit }
+            $0 == "## " v || index($0, "## [" v "]") == 1 { p=1; next }
+            p { print }' CHANGELOG.md)
+          if [[ -z "${NOTES//[[:space:]]/}" ]]; then
+            NOTES="No changelog entry found for ${VERSION}. See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)."
+          fi
+          printf '%s\n' "$NOTES" > release-notes.md
+          cat release-notes.md
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          files: target/EzBounty-*.jar
-          generate_release_notes: true
+          tag_name: ${{ steps.meta.outputs.ref }}
+          name: EzBounty ${{ steps.meta.outputs.version }}
+          body_path: release-notes.md
+          files: target/EzBounty-${{ steps.meta.outputs.version }}.jar
+
+      - name: Release to Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: xw9DTmT6
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-featured: true
+          name: "EzBounty ${{ steps.meta.outputs.version }}"
+          version: "${{ steps.meta.outputs.version }}"
+          version-type: release
+          files: target/EzBounty-${{ steps.meta.outputs.version }}.jar
+          game-versions: ">=1.21"
+          game-versions-filter: release
+          loaders: |
+            bukkit
+            spigot
+            paper
+            purpur
+            folia
+          java: 21
+          changelog-file: release-notes.md
+          dependencies: |
+            placeholderapi(optional)
+            ezeconomy(optional)
