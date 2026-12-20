@@ -6,17 +6,17 @@ on:
   pull_request:
 
 jobs:
-  build-only:
-    # Spigot requires BuildTools to compile — we verify the plugin JAR is valid
-    # against the Spigot API by compiling the plugin with the Spigot dependency
-    # instead of Paper. Full server startup is covered by the Paper workflow.
-    name: "Build against Spigot API / Java ${{ matrix.java }}"
+  smoke:
+    name: "Spigot ${{ matrix.mc }} / Java ${{ matrix.java }}"
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        java: [ 21, 25 ]
+        include:
+          - { mc: "1.21.11", java: 21 }
+          # Minecraft 26.x requires Java 25
+          - { mc: "26.4.1", java: 25 }
 
     steps:
       - uses: actions/checkout@v7
@@ -26,28 +26,76 @@ jobs:
         with:
           java-version: "${{ matrix.java }}"
           distribution: temurin
+          cache: maven
 
-      - name: Cache Maven packages
+      - name: Build plugin
+        run: mvn -B -ntp package -DskipTests -q
+
+      # Spigot has no download API; BuildTools compiles it. Cache the result per version.
+      - name: Cache Spigot ${{ matrix.mc }}
+        id: spigot_cache
         uses: actions/cache@v4
         with:
-          path: ~/.m2/repository
-          key: "${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}"
-          restore-keys: "${{ runner.os }}-maven-"
+          path: spigot-${{ matrix.mc }}.jar
+          key: spigot-${{ matrix.mc }}-java${{ matrix.java }}
 
-      - name: Build plugin (Spigot-API compile target)
-        # The plugin depends on paper-api (provided). Spigot-API is a strict subset of
-        # Paper-API for the commands, events, and scheduler calls the plugin uses, so a
-        # successful mvn package confirms Spigot compatibility without needing BuildTools.
-        run: mvn -B package -DskipTests -q
-
-      - name: Run unit tests
-        run: mvn -B test
-
-      - name: Verify shaded JAR exists
+      - name: Build Spigot ${{ matrix.mc }} with BuildTools
+        if: steps.spigot_cache.outputs.cache-hit != 'true'
         run: |
-          JAR=$(ls target/EzBounty-*.jar 2>/dev/null | head -1)
-          if [ -z "$JAR" ]; then
-            echo "✗ Shaded JAR not found"
-            exit 1
-          fi
-          echo "✓ Built: $JAR ($(du -sh $JAR | cut -f1))"
+          mkdir -p buildtools
+          curl -sSfL -o buildtools/BuildTools.jar \
+            https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar
+          (cd buildtools && java -jar BuildTools.jar --rev "${{ matrix.mc }}" --output-dir "$GITHUB_WORKSPACE")
+
+      # EzBounty needs Vault and an economy provider to finish enabling.
+      - name: Download Vault and EssentialsX
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p server/plugins
+          gh release download -R MilkBowl/Vault --pattern "Vault.jar" -D server/plugins
+          gh release download -R EssentialsX/Essentials --pattern "EssentialsX-*.jar" -D server/plugins
+
+      - name: Start Spigot server and verify plugin enables
+        timeout-minutes: 4
+        run: |
+          echo "eula=true" > server/eula.txt
+          cp spigot-*.jar server/spigot.jar
+          cp target/EzBounty-*.jar server/plugins/
+
+          mkdir -p server/plugins/EzBounty
+          cat > server/plugins/EzBounty/config.yml <<'CFG'
+          storage:
+            type: yaml
+          CFG
+
+          # Run from inside server/ so eula.txt and plugins/ are picked up
+          (cd server && timeout 180 java -Xms256M -Xmx1G \
+            -jar spigot.jar \
+            --nogui \
+            2>&1 | tee ../server.log) &
+
+          for i in $(seq 1 90); do
+            sleep 2
+            if grep -q "EzBounty v.* enabled!" server.log 2>/dev/null; then
+              echo "✓ EzBounty fully enabled on Spigot ${{ matrix.mc }}"
+              exit 0
+            fi
+            if grep -qE "Error occurred while enabling EzBounty|NoClassDefFoundError|Disabling EzBounty" server.log 2>/dev/null; then
+              echo "✗ Plugin failed to enable — see server.log"
+              cat server.log
+              exit 1
+            fi
+          done
+
+          echo "✗ Timed out waiting for plugin to enable"
+          cat server.log
+          exit 1
+
+      - name: Upload server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: "spigot-${{ matrix.mc }}-java${{ matrix.java }}-server-log"
+          path: server.log
+          if-no-files-found: warn

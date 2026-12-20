@@ -14,6 +14,7 @@
 - Player statistics (`/bounty stats`) and PlaceholderAPI placeholders.
 - Storage: YAML, SQLite and MySQL.
 - Full Folia support, and a developer API with events.
+- Works on plain Spigot: Adventure is now bundled and relocated, so the plugin no longer needs Paper's built-in copy (previously it failed to enable on Spigot with `NoClassDefFoundError: net/kyori/adventure/text/Component`).
 - Supports Minecraft 1.21+ (Paper, Spigot, Purpur, Folia). Optional integrations: Vault, EzEconomy and PlaceholderAPI.
 
 ### Upgrade notes
