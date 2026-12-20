@@ -2,7 +2,7 @@
 
 ## 2.0.0
 
-**Highlights**
+### Highlights
 
 - GUI-driven bounty management: bounty list, create, info, payout history and leaderboard menus.
 - Multi-contributor bounties: players can add to an existing bounty and withdraw their own contribution (optional withdraw fee). Expired bounties are refunded automatically.
@@ -16,12 +16,12 @@
 - Full Folia support, and a developer API with events.
 - Supports Minecraft 1.21+ (Paper, Spigot, Purpur, Folia). Optional integrations: Vault, EzEconomy and PlaceholderAPI.
 
-**Upgrade notes**
+### Upgrade notes
 
 - The new `anti-abuse` section in `config.yml` is enabled by default; tune the limits to your server. Review it if your players legitimately share an IP (e.g. households or networks).
 - Admins can bypass bounty placement and claiming per player with `ezbounty.exempt`.
 
-**Under the hood**
+### Under the hood
 
 - Package renamed to `com.github.ezplugins.ezbounty` (relevant to API users).
 - Added CI, CodeQL, Dependabot and smoke tests on Paper, Spigot and Folia (including Paper 26.4.1).
