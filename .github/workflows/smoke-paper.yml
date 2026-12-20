@@ -53,6 +53,7 @@ jobs:
           cp target/EzBounty-*.jar server/plugins/
 
           # Disable Vault/economy check so the server actually loads the plugin
+          mkdir -p server/plugins/EzBounty
           cat > server/plugins/EzBounty/config.yml <<'EOF'
           storage:
             type: yaml
