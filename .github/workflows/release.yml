@@ -1,13 +1,13 @@
 name: Release
 
+# Run manually from the branch to release (normally main). The workflow creates the
+# vX.Y.Z tag itself and fails if that tag already exists.
 on:
-  push:
-    tags: [ "v*" ]
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Existing tag to release (e.g. v2.0.0)'
-        required: true
+      version:
+        description: 'Version to release, e.g. 2.0.0 (defaults to the pom version)'
+        required: false
 
 permissions:
   contents: write
@@ -19,15 +19,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.inputs.tag || github.ref }}
-
-      - name: Resolve version
-        id: meta
-        run: |
-          REF="${{ github.event.inputs.tag || github.ref_name }}"
-          [[ "$REF" == v* ]] || REF="v${REF}"
-          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-          echo "version=${REF#v}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v6
         with:
@@ -35,11 +26,26 @@ jobs:
           distribution: temurin
           cache: maven
 
-      - name: Check tag matches pom version
+      - name: Resolve version
+        id: meta
         run: |
-          VERSION=$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)
-          if [ "v$VERSION" != "${{ steps.meta.outputs.ref }}" ]; then
-            echo "Tag ${{ steps.meta.outputs.ref }} does not match pom version $VERSION"
+          POM_VERSION=$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)
+          VERSION="${{ github.event.inputs.version }}"
+          VERSION="${VERSION#v}"
+          VERSION="${VERSION:-$POM_VERSION}"
+          if [ "$VERSION" != "$POM_VERSION" ]; then
+            echo "::error::Version $VERSION does not match pom version $POM_VERSION"
+            exit 1
+          fi
+          echo "ref=v${VERSION}"    >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Fail if the tag already exists
+        run: |
+          REF="${{ steps.meta.outputs.ref }}"
+          if git rev-parse --verify --quiet "refs/tags/${REF}" > /dev/null \
+             || git ls-remote --exit-code --tags origin "refs/tags/${REF}" > /dev/null 2>&1; then
+            echo "::error::Tag ${REF} already exists. Bump the version (pom.xml + CHANGELOG.md) or delete the tag first."
             exit 1
           fi
 
@@ -58,6 +64,13 @@ jobs:
           fi
           printf '%s\n' "$NOTES" > release-notes.md
           cat release-notes.md
+
+      - name: Create and push tag
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${{ steps.meta.outputs.ref }}" -m "EzBounty ${{ steps.meta.outputs.version }}"
+          git push origin "refs/tags/${{ steps.meta.outputs.ref }}"
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
