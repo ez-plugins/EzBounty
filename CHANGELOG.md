@@ -25,6 +25,9 @@
 
 - Package renamed to `com.github.ezplugins.ezbounty` (relevant to API users).
 - Added CI, CodeQL, Dependabot and smoke tests on Paper, Spigot and Folia (including Paper 26.4.1).
+- Updated build and test dependencies: JUnit Jupiter 5.9.3 → 6.1.3, maven-compiler-plugin 3.12.1 → 3.16.0 and maven-surefire-plugin 3.2.5 → 3.7.0 (building now requires Maven 3.9+).
+- Updated CI actions: `actions/checkout` 7, `actions/setup-java` 6, `actions/upload-artifact` 7 and `markdownlint-cli2-action` 25.
+- PlaceholderAPI is now resolved through JitPack instead of the extendedclip repository.
 
 ## 1.1.0
 
