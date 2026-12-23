@@ -19,21 +19,36 @@ EzBounty exposes a public Java API for other plugins.
 
 ## Adding EzBounty to your project
 
-EzBounty is not published to a Maven repository. Download the JAR from
-[Releases](https://github.com/ez-plugins/EzBounty/releases) and install it into your local repository:
+EzBounty is available through [JitPack](https://jitpack.io/#ez-plugins/EzBounty), from version 2.1.0.
 
-```bash
-mvn install:install-file -Dfile=EzBounty-2.1.0.jar -DgroupId=com.github.ezplugins \
-  -DartifactId=ezbounty -Dversion=2.1.0 -Dpackaging=jar
-```
+### Maven
 
 ```xml
+<repositories>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
+</repositories>
+
 <dependency>
-  <groupId>com.github.ezplugins</groupId>
-  <artifactId>ezbounty</artifactId>
-  <version>2.1.0</version>
+  <groupId>com.github.ez-plugins</groupId>
+  <artifactId>EzBounty</artifactId>
+  <version>v2.1.0</version>
   <scope>provided</scope>
 </dependency>
+```
+
+### Gradle (Kotlin DSL)
+
+```kotlin
+repositories {
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    compileOnly("com.github.ez-plugins:EzBounty:v2.1.0")
+}
 ```
 
 Declare `depend: [EzBounty]` (or `softdepend`) in your `plugin.yml` so EzBounty loads first.

@@ -1,0 +1,6 @@
+# JitPack's bundled Maven is older than the 3.9 this build requires.
+jdk:
+  - openjdk21
+before_install:
+  - sdk install maven 3.9.9
+  - sdk use maven 3.9.9
