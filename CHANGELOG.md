@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed errors on Folia and Folia forks caused by direct Bukkit scheduler calls: menus failed to open or go back, and boss bar notifications were never removed.
+
 ## 2.0.0
 
 ### Highlights

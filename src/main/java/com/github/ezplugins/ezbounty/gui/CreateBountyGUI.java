@@ -1,5 +1,6 @@
 package com.github.ezplugins.ezbounty.gui;
 
+import com.github.ezplugins.ezbounty.util.SchedulerCompat;
 import com.github.ezplugins.ezbounty.manager.BountyManager;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
@@ -192,7 +193,7 @@ public class CreateBountyGUI extends BaseGUI {
             bountyManager.createOrAddBounty(target.getUniqueId(), player.getUniqueId(), amt)
                 .whenComplete((res, ex) -> {
                     // schedule UI updates on main thread
-                    Bukkit.getScheduler().runTask(plugin, () -> {
+                    SchedulerCompat.runForEntity(plugin, player, () -> {
                         if (ex != null) {
                             messages.send(player, "gui-create-failure");
                         } else {
@@ -234,7 +235,7 @@ public class CreateBountyGUI extends BaseGUI {
         if (mode.equals("target")) {
             pendingTarget.put(id, message);
             awaiting.remove(id);
-            Bukkit.getScheduler().runTask(plugin, () -> open(player));
+            SchedulerCompat.runForEntity(plugin, player, () -> open(player));
             messages.send(player, "gui-create-target-set", MessageUtil.placeholders().add("target", message).build());
             return;
         }
@@ -249,7 +250,7 @@ public class CreateBountyGUI extends BaseGUI {
                 double amt = Double.parseDouble(cleaned);
                 pendingAmount.put(id, amt);
                 awaiting.remove(id);
-                Bukkit.getScheduler().runTask(plugin, () -> open(player));
+                SchedulerCompat.runForEntity(plugin, player, () -> open(player));
                 messages.send(player, "gui-create-amount-set", MessageUtil.placeholders().add("amount", currency.format(amt)).build());
             } catch (NumberFormatException e) {
                 messages.send(player, "bounty-invalid-amount");

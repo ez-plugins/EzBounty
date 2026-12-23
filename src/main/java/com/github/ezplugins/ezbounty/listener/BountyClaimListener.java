@@ -1,5 +1,6 @@
 package com.github.ezplugins.ezbounty.listener;
 
+import com.github.ezplugins.ezbounty.util.SchedulerCompat;
 import com.github.ezplugins.ezbounty.EzBountyPlugin;
 import com.github.ezplugins.ezbounty.antiabuse.AntiAbuseGuard;
 import com.github.ezplugins.ezbounty.antiabuse.AntiAbuseSettings;
@@ -163,7 +164,7 @@ public class BountyClaimListener implements Listener {
                 int durationSecs = plugin.getConfig().getInt("notification.bossbar.duration", 5);
                 BossBar bar = Bukkit.createBossBar(message, BarColor.YELLOW, BarStyle.SOLID);
                 bar.addPlayer(player);
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                SchedulerCompat.runForEntityLater(plugin, player, () -> {
                     bar.removePlayer(player);
                     bar.setVisible(false);
                 }, durationSecs * 20L);
