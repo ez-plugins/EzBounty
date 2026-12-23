@@ -48,5 +48,5 @@ Aliases: `/bounties`, `/b`
 ## Notes
 
 - `<player>` accepts the exact in-game name (case-insensitive).
-- `<amount>` accepts plain numbers (`500`) or shorthand notation (`5k`, `1.5m`) depending on your economy plugin.
+- `<amount>` accepts plain numbers (`500` or `500.50`). Shorthand such as `5k` is not supported.
 - The `/bounty withdraw` command deducts any configured `withdraw-fee-percentage` before refunding.

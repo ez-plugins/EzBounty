@@ -22,6 +22,13 @@ EzBounty registers the `ezbounty` expansion automatically.
 
 | Placeholder | Returns |
 |-------------|---------|
+| `%ezbounty_active_count%` | Number of active bounties |
+| `%ezbounty_target_bounty_<player>%` | Formatted bounty on `<player>` |
+| `%ezbounty_stats_earned_<player>%` | Formatted total `<player>` has earned from claims |
+| `%ezbounty_top_<n>_name%` | Name of the Nth top earner (`N/A` if there is none) |
+| `%ezbounty_top_<n>_amount%` | Formatted earnings of the Nth top earner |
+
+-------------|---------|
 | `%ezbounty_has_bounty%` | `true` if the player has an active bounty on them, otherwise `false` |
 | `%ezbounty_bounty_amount%` | Formatted total bounty amount on the player (e.g. `$1,500.00`), or empty string |
 | `%ezbounty_bounty_contributors%` | Number of contributors to the player's bounty |
@@ -36,6 +43,6 @@ EzBounty registers the `ezbounty` expansion automatically.
 ## Usage example
 
 ```text
-You have a bounty of %ezbounty_bounty_amount% on your head!
-Total earned from bounties: %ezbounty_total_earned%
+Active bounties: %ezbounty_active_count%
+Top hunter: %ezbounty_top_1_name% (%ezbounty_top_1_amount%)
 ```

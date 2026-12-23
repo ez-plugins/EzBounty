@@ -23,7 +23,7 @@ A professional, feature-complete bounty system for **Paper**, **Spigot**, and **
 - Flexible storage — YAML, SQLite, or MySQL via **[Jaloquent ORM](https://github.com/EzFramework/Jaloquent)**
 - Vault economy — works with any Vault-compatible economy plugin
 - PlaceholderAPI — `%ezbounty_*%` placeholders for scoreboards and other plugins
-- Developer API — events and `BountyManager` access for other plugins
+- Developer API — query and remove bounties from other plugins
 - **Folia-compatible** — all scheduler calls are routed through `SchedulerCompat` for region-thread safety
 - bStats metrics
 
@@ -39,9 +39,13 @@ A professional, feature-complete bounty system for **Paper**, **Spigot**, and **
 | Economy plugin | Any Vault-compatible provider |
 | [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | Optional |
 
+On Folia and its forks, use [VaultUnlocked](https://modrinth.com/plugin/vaultunlocked) instead of Vault, with an economy plugin that supports Folia.
+
 ---
 
 ## Building
+
+Building requires Maven 3.9 or newer.
 
 ```bash
 mvn clean package -DskipTests
@@ -141,7 +145,14 @@ Both `sqlite` and `mysql` use **[Jaloquent ORM](https://github.com/EzFramework/J
 ## PlaceholderAPI
 
 | Placeholder | Description |
-|-------------|-------------|
+|-------------|---------|
+| `%ezbounty_active_count%` | Number of active bounties |
+| `%ezbounty_target_bounty_<player>%` | Formatted bounty on `<player>` |
+| `%ezbounty_stats_earned_<player>%` | Formatted total `<player>` has earned from claims |
+| `%ezbounty_top_<n>_name%` | Name of the Nth top earner (`N/A` if there is none) |
+| `%ezbounty_top_<n>_amount%` | Formatted earnings of the Nth top earner |
+
+-------------|-------------|
 | `%ezbounty_has_bounty%` | `true` if the player has a bounty |
 | `%ezbounty_bounty_amount%` | Formatted bounty amount |
 | `%ezbounty_bounty_contributors%` | Number of contributors |
@@ -155,30 +166,20 @@ Both `sqlite` and `mysql` use **[Jaloquent ORM](https://github.com/EzFramework/J
 
 ## Developer API
 
-```xml
-<dependency>
-  <groupId>com.github.EzFramework</groupId>
-  <artifactId>EzBounty</artifactId>
-  <version>2.1.0</version>
-  <scope>provided</scope>
-</dependency>
-```
-
 ```java
-EzBountyAPI api = EzBountyAPI.getInstance();
-BountyManager bm = api.getBountyManager();
+EzBountyAPI api = Bukkit.getServicesManager().load(EzBountyAPI.class);
 
-boolean hasBounty = bm.hasBounty(player.getUniqueId());
-double total      = bm.getBountyTotal(player.getUniqueId());
+boolean hasBounty = api.hasBounty(player.getUniqueId());
+double total      = api.getTotalBounty(player.getUniqueId());
 ```
 
-Available events: `BountyCreateEvent`, `BountyClaimEvent`, `BountyExpireEvent`, `BountyWithdrawEvent`
+See the [API documentation](docs/topics/api.md) for setup and all methods.
 
 ---
 
 ## CI / Smoke tests
 
-Three GitHub Actions workflows run on every push and pull request:
+These GitHub Actions smoke tests and builds run on every push and pull request:
 
 | Workflow | Server | Java matrix |
 |----------|--------|-------------|

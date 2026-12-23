@@ -17,39 +17,26 @@ EzBounty exposes a public Java API for other plugins.
 
 ---
 
-## Dependency (Maven / Gradle)
+## Adding EzBounty to your project
 
-Add JitPack to your repositories and declare EzBounty as a compile-time dependency:
+EzBounty is not published to a Maven repository. Download the JAR from
+[Releases](https://github.com/ez-plugins/EzBounty/releases) and install it into your local repository:
 
-### Maven
+```bash
+mvn install:install-file -Dfile=EzBounty-2.1.0.jar -DgroupId=com.github.ezplugins \
+  -DartifactId=ezbounty -Dversion=2.1.0 -Dpackaging=jar
+```
 
 ```xml
-<repositories>
-  <repository>
-    <id>jitpack.io</id>
-    <url>https://jitpack.io</url>
-  </repository>
-</repositories>
-
 <dependency>
-  <groupId>com.github.EzFramework</groupId>
-  <artifactId>EzBounty</artifactId>
+  <groupId>com.github.ezplugins</groupId>
+  <artifactId>ezbounty</artifactId>
   <version>2.1.0</version>
   <scope>provided</scope>
 </dependency>
 ```
 
-### Gradle (Kotlin DSL)
-
-```kotlin
-repositories {
-    maven("https://jitpack.io")
-}
-
-dependencies {
-    compileOnly("com.github.EzFramework:EzBounty:2.1.0")
-}
-```
+Declare `depend: [EzBounty]` (or `softdepend`) in your `plugin.yml` so EzBounty loads first.
 
 ---
 
@@ -59,56 +46,29 @@ dependencies {
 import com.github.ezplugins.ezbounty.api.EzBountyAPI;
 import org.bukkit.Bukkit;
 
-// Retrieve after your plugin enables (or in onEnable after EzBounty has loaded)
 EzBountyAPI api = Bukkit.getServicesManager().load(EzBountyAPI.class);
 ```
 
-{: .note }
-EzBounty registers itself via Bukkit's `ServicesManager` at `ServicePriority.Normal`.
-Ensure your `plugin.yml` declares `depend: [EzBounty]` (or `softdepend`) so that EzBounty
-has finished loading before your plugin's `onEnable` runs.
-
 ---
 
-## BountyManager
+## Methods
+
+| Method | Returns |
+|--------|---------|
+| `getBounty(UUID target)` | `Optional<Bounty>` with the active bounty |
+| `hasBounty(UUID target)` | `boolean` |
+| `getTotalBounty(UUID target)` | Total amount on the player |
+| `getAllBounties()` | `Collection<Bounty>` of active bounties |
+| `removeBounty(UUID target)` | `CompletableFuture<Boolean>`, `true` if a bounty existed. Contributors are **not** refunded |
+| `getTotalEarned(UUID player)` | Total earned from claims |
+| `getTotalSpent(UUID player)` | Total spent on bounties |
+| `getBountiesPlaced(UUID player)` | Number of bounties placed |
 
 ```java
-import com.github.ezplugins.ezbounty.manager.BountyManager;
-
-BountyManager bm = api.getBountyManager();
-
-// Check if a player has a bounty on them
-boolean hasBounty = bm.hasBounty(player.getUniqueId());
-
-// Get total bounty amount
-double total = bm.getBountyTotal(player.getUniqueId());
-
-// Get all active bounties (UUID → Bounty)
-Map<UUID, Bounty> bounties = bm.getAllBounties();
+api.getBounty(player.getUniqueId()).ifPresent(bounty -> {
+    double total = bounty.getTotalAmount();
+    int contributors = bounty.getContributorCount();
+});
 ```
 
----
-
-## Events
-
-EzBounty fires the following Bukkit events (all cancellable unless noted):
-
-| Event class | Fired when | Cancellable |
-|-------------|-----------|-------------|
-| `BountyCreateEvent` | A bounty is placed or a contribution is added | ✅ |
-| `BountyClaimEvent` | A bounty is collected after a kill | ✅ |
-| `BountyExpireEvent` | A bounty expires and contributors are refunded | ✅ |
-| `BountyWithdrawEvent` | A contributor withdraws their stake | ✅ |
-
-### Listening to BountyClaimEvent
-
-```java
-@EventHandler
-public void onClaim(BountyClaimEvent event) {
-    Player killer = event.getKiller();
-    OfflinePlayer target = event.getTarget();
-    double amount = event.getAmount();
-
-    killer.sendMessage("You claimed $" + amount + " on " + target.getName());
-}
-```
+EzBounty does not currently fire custom Bukkit events.

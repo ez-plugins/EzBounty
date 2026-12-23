@@ -43,6 +43,7 @@ lp group member permission set ezbounty.use true
 lp group member permission set ezbounty.create true
 lp group member permission set ezbounty.claim true
 lp group member permission set ezbounty.withdraw true
+lp group member permission set ezbounty.track true
 lp group member permission set ezbounty.stats true
 
 # Make a player exempt from being bounty-hunted

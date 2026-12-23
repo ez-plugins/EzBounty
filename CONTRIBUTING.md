@@ -4,7 +4,7 @@ Thanks for your interest in contributing! Bug reports, improvements, documentati
 
 ## Getting started
 
-- JDK 21+, Maven 3.6+, Git.
+- JDK 21+, Maven 3.9+, Git.
 
 ## Build & test
 

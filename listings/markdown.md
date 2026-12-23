@@ -18,7 +18,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 - **Vault Integration** — Works with any Vault-compatible economy plugin
 - **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards
 - **Folia-compatible** — Safe on threaded-region servers (Folia)
-- **Developer API** — Events and `BountyManager` access for other plugins
+- **Developer API** — Query and remove bounties from other plugins
 
 ## Screenshots
 
@@ -39,9 +39,10 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 ## Requirements
 
 - Java **21** or **25**
-- Paper / Spigot / Folia **1.21.x**
+- Paper / Spigot / Folia **1.21.x, 26.x**
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) 1.7.1+
 - Any Vault-compatible economy plugin
+- On Folia and its forks, [VaultUnlocked](https://modrinth.com/plugin/vaultunlocked) instead of Vault, and an economy plugin that supports Folia
 - [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) *(optional)*
 
 ## Installation
@@ -127,12 +128,9 @@ Aliases: `/bounties`, `/b`
 
 | Placeholder | Description |
 |-------------|-------------|
-| `%ezbounty_has_bounty%` | `true` if the player has a bounty |
-| `%ezbounty_bounty_amount%` | Formatted bounty amount |
-| `%ezbounty_bounty_contributors%` | Number of contributors |
-| `%ezbounty_total_earned%` | Total lifetime earnings |
-| `%ezbounty_total_spent%` | Total lifetime expenditure |
-| `%ezbounty_bounties_placed%` | Total bounties placed |
+| `%ezbounty_active_count%` | Number of active bounties |
+| `%ezbounty_target_bounty_<player>%` | Bounty on a player |
+| `%ezbounty_stats_earned_<player>%` | Total a player has earned from claims |
 | `%ezbounty_top_1_name%` – `%ezbounty_top_10_name%` | Leaderboard name |
 | `%ezbounty_top_1_amount%` – `%ezbounty_top_10_amount%` | Leaderboard amount |
 
