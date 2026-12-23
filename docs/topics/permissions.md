@@ -23,6 +23,7 @@ nav_order: 5
 | `ezbounty.create` | Place new bounties and add to existing ones | `true` |
 | `ezbounty.claim` | Claim a bounty reward by killing the target | `true` |
 | `ezbounty.withdraw` | Withdraw own contributions from a bounty | `true` |
+| `ezbounty.track` | Use the hunter's tracker, when enabled | `true` |
 | `ezbounty.stats` | View bounty statistics | `true` |
 | `ezbounty.exempt` | Prevent bounties from being placed on or claimed for this player | `false` |
 | `ezbounty.admin` | General admin access (reload, etc.) | `op` |

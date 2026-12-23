@@ -73,6 +73,26 @@ anti-abuse:
   # Max bounties one player may claim per rolling hour (0 = unlimited)
   max-claims-per-hour: 5
 
+# Hunter's tracker: players pay to point their compass at a player who has a bounty.
+# Off by default. Needs the ezbounty.track permission.
+tracker:
+  enabled: false
+  # Price charged through Vault for each tracking session (0 = free)
+  price: 500.0
+  # How long a session lasts, in seconds
+  duration-seconds: 300
+  # How often the target's position is updated, in seconds (minimum 1)
+  update-interval-seconds: 30
+  # Seconds a hunter must wait between starting sessions (0 = off)
+  cooldown-seconds: 60
+  # Warn the target that someone is tracking them (the hunter is not named)
+  notify-target: true
+  # Also show a compass direction (N, NE, ...) above the hotbar on each update.
+  # Useful in the Nether and End, where vanilla compasses spin.
+  show-direction: true
+  # Give the hunter a compass if they do not carry one
+  give-compass: true
+
 # Notification settings
 notification:
   # How kill/claim notifications are sent: CHAT, ACTIONBAR, TITLE, BOSSBAR

@@ -16,6 +16,7 @@ commands:
       /<command> add <player> <amount> - Add to an existing bounty
       /<command> info <player> - View bounty information on a player
       /<command> withdraw <player> - Withdraw your contribution from a bounty
+      /<command> track <player|stop> - Track a player who has a bounty (if enabled)
       /<command> stats [player] - View bounty statistics
       /<command> leaderboard - View the bounty leaderboard
       /<command> history [player] [page] - View payout history
@@ -40,6 +41,9 @@ permissions:
     default: true
   ezbounty.stats:
     description: Allows players to view bounty statistics
+    default: true
+  ezbounty.track:
+    description: Allows players to track bounty targets, when the tracker is enabled
     default: true
   ezbounty.exempt:
     description: Prevents this player from having bounties placed on them or claimed

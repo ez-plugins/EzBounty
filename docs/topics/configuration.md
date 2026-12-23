@@ -53,6 +53,29 @@ See [Storage](storage.md) for backend-specific configuration.
 
 ---
 
+## Hunter's tracker
+
+Players pay to point their compass at a player who has a bounty. The feature is off until you enable it.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `tracker.enabled` | `false` | Turns the tracker on |
+| `tracker.price` | `500.0` | Vault price per session (`0` = free) |
+| `tracker.duration-seconds` | `300` | How long a session lasts |
+| `tracker.update-interval-seconds` | `30` | How often the target's position is updated (minimum `1`) |
+| `tracker.cooldown-seconds` | `60` | Wait between starting sessions (`0` = off) |
+| `tracker.notify-target` | `true` | Warn the target, without naming the hunter |
+| `tracker.show-direction` | `true` | Show a compass direction above the hotbar on each update |
+| `tracker.give-compass` | `true` | Give the hunter a compass if they carry none |
+
+Players are not charged if the target is offline, hidden from them, in another world, in a
+blacklisted world or has `ezbounty.exempt`. If that happens during a session, the compass keeps the
+last known position. Sessions are not refunded and do not survive a relog or restart.
+
+Vanilla compasses spin in the Nether and the End, so only `show-direction` helps there.
+
+---
+
 ## Notifications
 
 | Key | Default | Description |

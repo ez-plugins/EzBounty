@@ -4,6 +4,8 @@ import com.github.ezplugins.ezbounty.EzBountyPlugin;
 import com.github.ezplugins.ezbounty.gui.BountyListGUI;
 import com.github.ezplugins.ezbounty.gui.PlayerStatsGUI;
 import com.github.ezplugins.ezbounty.manager.BountyManager;
+import com.github.ezplugins.ezbounty.command.subcommand.TrackSubcommand;
+import com.github.ezplugins.ezbounty.tracker.TrackerManager;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
 import net.milkbowl.vault.economy.Economy;
@@ -47,7 +49,8 @@ public class BountyCommand implements CommandExecutor, TabCompleter {
     
     public BountyCommand(EzBountyPlugin plugin, BountyManager bountyManager, Economy economy,
                          MessageUtil messages, CurrencyUtil currency, BountyListGUI listGUI,
-                         com.github.ezplugins.ezbounty.gui.BountyInfoGUI infoGUI) {
+                         com.github.ezplugins.ezbounty.gui.BountyInfoGUI infoGUI,
+                         TrackerManager tracker) {
         this.plugin = plugin;
         this.bountyManager = bountyManager;
         this.economy = economy;
@@ -81,6 +84,7 @@ public class BountyCommand implements CommandExecutor, TabCompleter {
         subcommands.put("withdraw", new WithdrawSubcommand(plugin, bountyManager, economy, messages, currency));
         subcommands.put("stats", new StatsSubcommand(bountyManager, messages, currency, statsGui));
         subcommands.put("setamount", new SetAmountSubcommand(plugin, bountyManager, messages, currency));
+        subcommands.put("track", new TrackSubcommand(tracker, bountyManager, messages));
     }
     
     @Override
