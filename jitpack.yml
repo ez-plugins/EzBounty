@@ -1,0 +1,9 @@
+# JitPack's bundled Maven is older than the 3.9 this build requires.
+jdk:
+  - openjdk21
+before_install:
+  - sdk install maven 3.9.9
+  - sdk use maven 3.9.9
+# Without this, JitPack builds through a generated wrapper pinned to its own older Maven.
+install:
+  - mvn clean install -DskipTests

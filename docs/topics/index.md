@@ -11,13 +11,14 @@ A professional, feature-complete bounty system for Paper, Spigot, and Folia serv
 {: .fs-6 .fw-300 }
 
 [Get started](installation.md){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[View on GitHub](https://github.com/EzFramework/EzBounty){: .btn .fs-5 .mb-4 .mb-md-0 }
+[View on GitHub](https://github.com/ez-plugins/EzBounty){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 ---
 
 ## Features
 
 - **Bounty system** — players place, add to, and withdraw from bounties on each other
+- **Hunter's tracker** — optional paid compass tracking of bounty targets ([settings](configuration.md#hunters-tracker))
 - **Multi-contributor** — multiple players can contribute to the same bounty
 - **GUI-driven** — all interaction happens through polished inventory GUIs
 - **Flexible storage** — YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
@@ -29,7 +30,7 @@ A professional, feature-complete bounty system for Paper, Spigot, and Folia serv
 - **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards and other plugins
 - **Vault economy** — integrates with any Vault-compatible economy plugin
 - **Folia-compatible** — all schedulers routed through `SchedulerCompat` for thread-region safety
-- **Developer API** — events and a `BountyManager` API for other plugins
+- **Developer API** — query and remove bounties from other plugins
 - **bStats metrics** — anonymous usage statistics
 
 ---

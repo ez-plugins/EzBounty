@@ -13,11 +13,12 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 - **Payout History** — Paginated history GUI with timestamps
 - **Player Statistics** — Lifetime stats: bounties placed, total spent, total earned
 - **Leaderboard** — Top bounty earners GUI
+- **Hunter's Tracker** — Optional, off by default: pay to point your compass at a player with a bounty
 - **Flexible Storage** — YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
 - **Vault Integration** — Works with any Vault-compatible economy plugin
 - **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards
 - **Folia-compatible** — Safe on threaded-region servers (Folia)
-- **Developer API** — Events and `BountyManager` access for other plugins
+- **Developer API** — Query and remove bounties from other plugins
 
 ## Screenshots
 
@@ -38,14 +39,15 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 ## Requirements
 
 - Java **21** or **25**
-- Paper / Spigot / Folia **1.21.x**
+- Paper / Spigot / Folia **1.21.x, 26.x**
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) 1.7.1+
 - Any Vault-compatible economy plugin
+- On Folia and its forks, [VaultUnlocked](https://modrinth.com/plugin/vaultunlocked) instead of Vault, and an economy plugin that supports Folia
 - [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) *(optional)*
 
 ## Installation
 
-1. Place `EzBounty-2.0.0.jar` in your `plugins` folder
+1. Place `EzBounty-2.1.0.jar` in your `plugins` folder
 2. Ensure Vault and an economy plugin are installed
 3. Restart the server
 4. Configure `plugins/EzBounty/config.yml` as needed
@@ -97,6 +99,7 @@ Both `sqlite` and `mysql` use Jaloquent ORM with automatic schema migrations.
 | `/bounty add <player> <amount>` | Add to an existing bounty | `ezbounty.create` |
 | `/bounty info <player>` | View bounty details | `ezbounty.use` |
 | `/bounty withdraw <player>` | Withdraw your contribution | `ezbounty.withdraw` |
+| `/bounty track <player\|stop>` | Track a bounty target (if enabled) | `ezbounty.track` |
 | `/bounty stats [player]` | View player statistics | `ezbounty.stats` |
 | `/bounty leaderboard` | View top earners | `ezbounty.use` |
 | `/bounty history [player] [page]` | Browse payout history | `ezbounty.use` |
@@ -115,6 +118,7 @@ Aliases: `/bounties`, `/b`
 | `ezbounty.claim` | true | Claim bounty rewards on kill |
 | `ezbounty.withdraw` | true | Withdraw own contributions |
 | `ezbounty.stats` | true | View bounty statistics |
+| `ezbounty.track` | true | Use the hunter's tracker (if enabled) |
 | `ezbounty.exempt` | false | Prevent bounties being placed on this player |
 | `ezbounty.admin` | op | Admin commands and reload |
 | `ezbounty.admin.remove` | op | Force-remove bounties |
@@ -124,12 +128,9 @@ Aliases: `/bounties`, `/b`
 
 | Placeholder | Description |
 |-------------|-------------|
-| `%ezbounty_has_bounty%` | `true` if the player has a bounty |
-| `%ezbounty_bounty_amount%` | Formatted bounty amount |
-| `%ezbounty_bounty_contributors%` | Number of contributors |
-| `%ezbounty_total_earned%` | Total lifetime earnings |
-| `%ezbounty_total_spent%` | Total lifetime expenditure |
-| `%ezbounty_bounties_placed%` | Total bounties placed |
+| `%ezbounty_active_count%` | Number of active bounties |
+| `%ezbounty_target_bounty_<player>%` | Bounty on a player |
+| `%ezbounty_stats_earned_<player>%` | Total a player has earned from claims |
 | `%ezbounty_top_1_name%` – `%ezbounty_top_10_name%` | Leaderboard name |
 | `%ezbounty_top_1_amount%` – `%ezbounty_top_10_amount%` | Leaderboard amount |
 

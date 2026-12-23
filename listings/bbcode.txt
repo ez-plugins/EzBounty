@@ -14,11 +14,12 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 [*][B]Payout History[/B] — Paginated history GUI with timestamps
 [*][B]Player Statistics[/B] — Lifetime stats: bounties placed, total spent, total earned
 [*][B]Leaderboard[/B] — Top bounty earners GUI
+[*][B]Hunter's Tracker[/B] — Optional, off by default: pay to point your compass at a player with a bounty
 [*][B]Flexible Storage[/B] — YAML, SQLite, or MySQL via Jaloquent ORM
 [*][B]Vault Integration[/B] — Works with any Vault-compatible economy plugin
 [*][B]PlaceholderAPI[/B] — [ICODE]%ezbounty_*%[/ICODE] placeholders for scoreboards
 [*][B]Folia-compatible[/B] — Safe on threaded-region servers
-[*][B]Developer API[/B] — Events and BountyManager access for other plugins
+[*][B]Developer API[/B] — Query and remove bounties from other plugins
 [/LIST]
 
 [SIZE=5][B]Screenshots[/B][/SIZE]
@@ -41,16 +42,17 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 
 [LIST]
 [*]Java [B]21[/B] or [B]25[/B]
-[*]Paper / Spigot / Folia [B]1.21.x[/B]
+[*]Paper / Spigot / Folia [B]1.21.x, 26.x[/B]
 [*][URL='https://www.spigotmc.org/resources/vault.34315/']Vault[/URL] 1.7.1+
 [*]Any Vault-compatible economy plugin
+[*]On Folia and its forks, [URL='https://modrinth.com/plugin/vaultunlocked']VaultUnlocked[/URL] instead of Vault, and an economy plugin that supports Folia
 [*][URL='https://www.spigotmc.org/resources/placeholderapi.6245/']PlaceholderAPI[/URL] (optional)
 [/LIST]
 
 [SIZE=5][B]Installation[/B][/SIZE]
 
 [LIST=1]
-[*]Place [FONT=Courier New]EzBounty-2.0.0.jar[/FONT] in your [FONT=Courier New]plugins[/FONT] folder
+[*]Place [FONT=Courier New]EzBounty-2.1.0.jar[/FONT] in your [FONT=Courier New]plugins[/FONT] folder
 [*]Ensure Vault and an economy plugin are installed
 [*]Restart the server
 [*]Configure [FONT=Courier New]plugins/EzBounty/config.yml[/FONT] as needed
@@ -91,6 +93,7 @@ Both [FONT=Courier New]sqlite[/FONT] and [FONT=Courier New]mysql[/FONT] use Jalo
 [*][ICODE]/bounty add <player> <amount>[/ICODE] — Add to an existing bounty ([FONT=Courier New]ezbounty.create[/FONT])
 [*][ICODE]/bounty info <player>[/ICODE] — View bounty details ([FONT=Courier New]ezbounty.use[/FONT])
 [*][ICODE]/bounty withdraw <player>[/ICODE] — Withdraw your contribution ([FONT=Courier New]ezbounty.withdraw[/FONT])
+[*][ICODE]/bounty track <player|stop>[/ICODE] — Track a bounty target, if enabled ([FONT=Courier New]ezbounty.track[/FONT])
 [*][ICODE]/bounty stats [player][/ICODE] — View player statistics ([FONT=Courier New]ezbounty.stats[/FONT])
 [*][ICODE]/bounty leaderboard[/ICODE] — View top earners ([FONT=Courier New]ezbounty.use[/FONT])
 [*][ICODE]/bounty history [player] [page][/ICODE] — Browse payout history ([FONT=Courier New]ezbounty.use[/FONT])
@@ -109,6 +112,7 @@ Aliases: [ICODE]/bounties[/ICODE], [ICODE]/b[/ICODE]
 [*][FONT=Courier New]ezbounty.claim[/FONT] — Claim bounty rewards on kill (default: true)
 [*][FONT=Courier New]ezbounty.withdraw[/FONT] — Withdraw own contributions (default: true)
 [*][FONT=Courier New]ezbounty.stats[/FONT] — View bounty statistics (default: true)
+[*][FONT=Courier New]ezbounty.track[/FONT] — Use the hunter's tracker, if enabled (default: true)
 [*][FONT=Courier New]ezbounty.exempt[/FONT] — Prevent bounties being placed on this player (default: false)
 [*][FONT=Courier New]ezbounty.admin[/FONT] — Admin commands and reload (default: op)
 [*][FONT=Courier New]ezbounty.admin.remove[/FONT] — Force-remove bounties (default: op)
@@ -118,12 +122,9 @@ Aliases: [ICODE]/bounties[/ICODE], [ICODE]/b[/ICODE]
 [SIZE=5][B]PlaceholderAPI[/B][/SIZE]
 
 [LIST]
-[*][ICODE]%ezbounty_has_bounty%[/ICODE] — [FONT=Courier New]true[/FONT] if the player has a bounty
-[*][ICODE]%ezbounty_bounty_amount%[/ICODE] — Formatted bounty amount
-[*][ICODE]%ezbounty_bounty_contributors%[/ICODE] — Number of contributors
-[*][ICODE]%ezbounty_total_earned%[/ICODE] — Total lifetime earnings from claims
-[*][ICODE]%ezbounty_total_spent%[/ICODE] — Total lifetime expenditure on bounties
-[*][ICODE]%ezbounty_bounties_placed%[/ICODE] — Total bounties placed
+[*][ICODE]%ezbounty_active_count%[/ICODE] — Number of active bounties
+[*][ICODE]%ezbounty_target_bounty_<player>%[/ICODE] — Bounty on a player
+[*][ICODE]%ezbounty_stats_earned_<player>%[/ICODE] — Total a player has earned from claims
 [*][ICODE]%ezbounty_top_1_name%[/ICODE] – [ICODE]%ezbounty_top_10_name%[/ICODE] — Leaderboard names
 [*][ICODE]%ezbounty_top_1_amount%[/ICODE] – [ICODE]%ezbounty_top_10_amount%[/ICODE] — Leaderboard amounts
 [/LIST]

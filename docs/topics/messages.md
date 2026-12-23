@@ -116,6 +116,39 @@ message — only the ones that make sense for a given event are provided.
 | `bounty-removed` | Confirmation of removal (admin or expiry) |
 | `no-active-bounty` | No bounty exists on the target |
 
+### Anti-abuse
+
+| Key | Description |
+|-----|-------------|
+| `claim-blocked-same-ip` | Killer and victim share an IP |
+| `claim-blocked-contributor` | Killer contributed to the bounty |
+| `claim-blocked-repeat-kill` | Repeat-kill cooldown is running |
+| `claim-blocked-limit` | Hourly claim limit reached |
+
+### Hunter's tracker
+
+| Key | Description |
+|-----|-------------|
+| `usage-bounty-track` | Command usage |
+| `tracker-disabled` | The tracker is turned off |
+| `tracker-self` | Attempting to track yourself |
+| `tracker-already` | Already tracking that player |
+| `tracker-cooldown` | Must wait before tracking again (`{time}`) |
+| `tracker-unavailable` | Target cannot be tracked right now |
+| `tracker-started` | Session started (`{target}`, `{price}`, `{duration}`, `{interval}`) |
+| `tracker-direction` | Action bar text (`{target}`, `{direction}`) |
+| `tracker-paused` | Trail lost; last position kept |
+| `tracker-stopped` | Hunter stopped tracking |
+| `tracker-expired` | Session ran out |
+| `tracker-bounty-gone` | The bounty no longer exists |
+| `tracker-not-tracking` | Nothing to stop |
+| `tracker-inventory-full` | No room for the compass |
+| `tracker-target-warning` | Warning sent to the target |
+| `gui-info-track` | Button name in the bounty info menu |
+| `gui-info-track-price` | Button price line (`{price}`) |
+
+Keys missing from your `messages.yml` use the bundled defaults.
+
 ### Bounty withdrawal
 
 | Key | Description |
@@ -131,6 +164,7 @@ message — only the ones that make sense for a given event are provided.
 |-----|-------------|
 | `bounty-expired-broadcast` | Broadcast when a bounty expires |
 | `bounty-expired-refund` | Sent to each contributor when refunded |
+| `bounty-refunded-ban` | Sent to contributors when the target is banned |
 
 ### Admin
 
