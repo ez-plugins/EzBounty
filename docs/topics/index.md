@@ -2,6 +2,7 @@
 layout: home
 title: EzBounty
 nav_order: 1
+permalink: /
 ---
 
 # EzBounty

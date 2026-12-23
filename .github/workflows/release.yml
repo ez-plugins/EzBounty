@@ -1,7 +1,8 @@
 name: Release
 
 # Run manually from the branch to release (normally main). The workflow creates the
-# vX.Y.Z tag itself and fails if that tag already exists.
+# vX.Y.Z tag itself and fails if that tag already exists. Once the GitHub release is out, the
+# documentation site is deployed (from main only).
 on:
   workflow_dispatch:
     inputs:
@@ -15,6 +16,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.github_release.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -73,6 +76,7 @@ jobs:
           git push origin "refs/tags/${{ steps.meta.outputs.ref }}"
 
       - name: Publish GitHub release
+        id: github_release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.ref }}
@@ -86,6 +90,8 @@ jobs:
           modrinth-id: xw9DTmT6
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-featured: true
+          # Unfeaturing older versions edits them, which the token may not do (401 after upload).
+          modrinth-unfeature-mode: none
           name: "EzBounty ${{ steps.meta.outputs.version }}"
           version: "${{ steps.meta.outputs.version }}"
           version-type: release
@@ -103,3 +109,14 @@ jobs:
           dependencies: |
             placeholderapi(optional)
             ezeconomy(optional)
+
+  docs:
+    name: Documentation
+    needs: release
+    # Runs even if a later publishing step failed, as long as the GitHub release exists.
+    if: ${{ !cancelled() && needs.release.outputs.published == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml
