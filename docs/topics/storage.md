@@ -38,7 +38,7 @@ For production environments with many bounties consider SQLite or MySQL.
 ## SQLite
 
 SQLite uses an embedded file-based database placed at `plugins/EzBounty/data.db`.  
-No server is required — the JDBC driver is bundled inside the plugin JAR.
+No server is required because the JDBC driver is bundled inside the plugin JAR.
 
 ```yaml
 storage:
@@ -60,7 +60,7 @@ On first startup Jaloquent's `MigrationRunner` creates the following tables:
 | `ezbounty_player_stats` | Lifetime stats per player (bounties placed, total spent) |
 | `jaloquent_migrations` | Migration run log (managed by Jaloquent) |
 
-Migrations are run automatically and are idempotent — re-running them is safe.
+Migrations are run automatically and are idempotent, so re-running them is safe.
 
 ---
 
@@ -82,9 +82,9 @@ storage:
     pool:
       maximum-pool-size: 10
       minimum-idle: 2
-      connection-timeout: 30000   # ms — fail fast if pool is exhausted
-      idle-timeout: 600000        # ms — retire idle connections after 10 min
-      max-lifetime: 1800000       # ms — recycle connections after 30 min
+      connection-timeout: 30000   # ms: fail fast if pool is exhausted
+      idle-timeout: 600000        # ms: retire idle connections after 10 min
+      max-lifetime: 1800000       # ms: recycle connections after 30 min
 ```
 
 | Key | Default | Description |
@@ -93,7 +93,7 @@ storage:
 | `port` | `3306` | MySQL port |
 | `database` | `minecraft` | Database name |
 | `username` | `root` | Database user |
-| `password` | — | Database password |
+| `password` | `password` | Database password |
 | `pool.maximum-pool-size` | `10` | Maximum connections in the pool |
 | `pool.minimum-idle` | `2` | Minimum idle connections |
 | `pool.connection-timeout` | `30000` | Connection acquisition timeout (ms) |

@@ -2,29 +2,31 @@
 
 [![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://github.com/ez-plugins/EzBounty/releases)
 [![Java](https://img.shields.io/badge/java-21%2B-orange.svg)](https://adoptium.net/)
-[![Minecraft](https://img.shields.io/badge/minecraft-1.21.x%20%7C%2026.4.x-brightgreen.svg)](https://papermc.io/)
+[![Minecraft](https://img.shields.io/badge/minecraft-1.21.x%20%7C%2026.x-brightgreen.svg)](https://papermc.io/)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
 A professional, feature-complete bounty system for **Paper**, **Spigot**, and **Folia** servers running Minecraft 1.21.x and 26.x (tested on 26.4.x).
+
+**[Documentation](https://ez-plugins.github.io/EzBounty/)** · [Releases](https://github.com/ez-plugins/EzBounty/releases) · [Modrinth](https://modrinth.com/plugin/ezplugins-ezbounty) · [Changelog](CHANGELOG.md)
 
 ---
 
 ## Features
 
-- GUI-driven bounty management — list, create, inspect, and manage bounties entirely through inventory GUIs
-- Hunter's tracker (optional, off by default) — pay to point your compass at a player with a bounty
-- Multi-contributor bounties — multiple players can contribute to the same bounty on a target
-- Bounty withdraw — contributors can withdraw their stake at any time (optional fee)
-- Auto-expiry — bounties expire after a configurable number of hours, automatically refunding contributors
-- Payout history — paginated GUI showing past bounty claims with timestamps
-- Player statistics — lifetime stats (bounties placed, total spent, total earned)
-- Leaderboard — top bounty earners GUI and PlaceholderAPI support
-- Anti-abuse — blocks same-IP, contributor, repeat-kill and over-limit claims (see [configuration](docs/topics/configuration.md#anti-abuse))
-- Flexible storage — YAML, SQLite, or MySQL via **[Jaloquent ORM](https://github.com/EzFramework/Jaloquent)**
-- Vault economy — works with any Vault-compatible economy plugin
-- PlaceholderAPI — `%ezbounty_*%` placeholders for scoreboards and other plugins
-- Developer API — query and remove bounties from other plugins
-- **Folia-compatible** — all scheduler calls are routed through `SchedulerCompat` for region-thread safety
+- GUI-driven bounty management: list, create, inspect, and manage bounties entirely through inventory GUIs
+- Hunter's tracker (optional, off by default): pay to point your compass at a player with a bounty
+- Multi-contributor bounties: multiple players can contribute to the same bounty on a target
+- Bounty withdraw: contributors can withdraw their stake at any time (optional fee)
+- Auto-expiry: bounties expire after a configurable number of hours, automatically refunding contributors
+- Payout history: paginated GUI showing past bounty claims with timestamps
+- Player statistics: lifetime stats (bounties placed, total spent, total earned)
+- Leaderboard: top bounty earners GUI and PlaceholderAPI support
+- Anti-abuse: blocks same-IP, contributor, repeat-kill and over-limit claims (see [configuration](docs/topics/configuration.md#anti-abuse))
+- Flexible storage: YAML, SQLite, or MySQL via **[Jaloquent ORM](https://github.com/EzFramework/Jaloquent)**
+- Vault economy: works with any Vault-compatible economy plugin
+- PlaceholderAPI: `%ezbounty_*%` placeholders for scoreboards and other plugins
+- Developer API: query and remove bounties from other plugins
+- **Folia-compatible**: all scheduler calls are routed through `SchedulerCompat` for region-thread safety
 - bStats metrics
 
 ---
@@ -59,9 +61,27 @@ The shaded JAR is output to `target/EzBounty-2.1.0.jar`.
 
 1. Download the latest `EzBounty-x.y.z.jar` from [Releases](https://github.com/ez-plugins/EzBounty/releases).
 2. Place the JAR in your server's `plugins/` folder.
-3. Install [Vault](https://www.spigotmc.org/resources/vault.34315/) and an economy plugin if not already present.
+3. Install [Vault](https://www.spigotmc.org/resources/vault.34315/) and an economy plugin (required). On Folia, see the note under [Requirements](#requirements).
 4. Start (or restart) the server. EzBounty generates `plugins/EzBounty/config.yml` automatically.
 5. Edit the config to your liking, then run `/bounty reload`.
+
+See the [configuration reference](docs/topics/configuration.md) for every setting.
+
+---
+
+## Hunter's tracker
+
+Players pay to point their compass at a player who has a bounty. It is off by default:
+
+```yaml
+tracker:
+  enabled: true
+  price: 500.0                 # 0 = free
+  update-interval-seconds: 30
+```
+
+Use `/bounty track <player>` or the compass button in the bounty info menu. See
+[all tracker settings](docs/topics/configuration.md#hunters-tracker).
 
 ---
 
@@ -152,16 +172,6 @@ Both `sqlite` and `mysql` use **[Jaloquent ORM](https://github.com/EzFramework/J
 | `%ezbounty_top_<n>_name%` | Name of the Nth top earner (`N/A` if there is none) |
 | `%ezbounty_top_<n>_amount%` | Formatted earnings of the Nth top earner |
 
--------------|-------------|
-| `%ezbounty_has_bounty%` | `true` if the player has a bounty |
-| `%ezbounty_bounty_amount%` | Formatted bounty amount |
-| `%ezbounty_bounty_contributors%` | Number of contributors |
-| `%ezbounty_total_earned%` | Total lifetime earnings from claims |
-| `%ezbounty_total_spent%` | Total lifetime bounty expenditure |
-| `%ezbounty_bounties_placed%` | Total bounties placed |
-| `%ezbounty_top_1_name%` – `%ezbounty_top_10_name%` | Leaderboard name |
-| `%ezbounty_top_1_amount%` – `%ezbounty_top_10_amount%` | Leaderboard amount |
-
 ---
 
 ## Developer API
@@ -173,13 +183,14 @@ boolean hasBounty = api.hasBounty(player.getUniqueId());
 double total      = api.getTotalBounty(player.getUniqueId());
 ```
 
+EzBounty is available through [JitPack](https://jitpack.io/#ez-plugins/EzBounty) from version 2.1.0.
 See the [API documentation](docs/topics/api.md) for setup and all methods.
 
 ---
 
 ## CI / Smoke tests
 
-These GitHub Actions smoke tests and builds run on every push and pull request:
+These GitHub Actions workflows run on pull requests and on pushes to `main` and `develop`:
 
 | Workflow | Server | Java matrix |
 |----------|--------|-------------|
@@ -203,6 +214,6 @@ All PRs must pass `mvn verify` before merging. See [CONTRIBUTING.md](CONTRIBUTIN
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE) for details.
 
 Part of the [EzPlugins](https://github.com/ez-plugins) series.

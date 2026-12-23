@@ -23,21 +23,21 @@ nav_order: 2
 | Paper / Spigot / Folia | **1.21.x, 26.x (tested on 26.4.x)** |
 | [Vault](https://www.spigotmc.org/resources/vault.34315/) | **1.7.1+** (on Folia and its forks use [VaultUnlocked](https://modrinth.com/plugin/vaultunlocked)) |
 | Economy plugin | EzEconomy, EssentialsX, or any Vault-compatible provider |
-| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | Optional — enables `%ezbounty_*%` placeholders |
+| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | Optional; enables `%ezbounty_*%` placeholders |
 
 ---
 
 ## Steps
 
-### 1 — Download
+### 1. Download
 
 Grab the latest `EzBounty-x.y.z.jar` from [Releases](https://github.com/ez-plugins/EzBounty/releases).
 
-### 2 — Place in plugins folder
+### 2. Place in plugins folder
 
 Copy the JAR into your server's `plugins/` directory.
 
-### 3 — Install dependencies
+### 3. Install dependencies
 
 EzBounty needs **Vault** and an economy plugin, and disables itself without them.
 **PlaceholderAPI** is optional.
@@ -46,7 +46,7 @@ On Folia and Folia forks every plugin must declare Folia support. Use
 [VaultUnlocked](https://modrinth.com/plugin/vaultunlocked) instead of Vault, with an economy plugin
 that supports Folia.
 
-### 4 — Start the server
+### 4. Start the server
 
 Start (or restart) your server. EzBounty will generate:
 
@@ -57,12 +57,12 @@ plugins/
     └── messages.yml
 ```
 
-### 5 — Edit config
+### 5. Edit config
 
 Open `plugins/EzBounty/config.yml` and adjust settings to your liking.
 See [Configuration](configuration.md) for a full reference.
 
-### 6 — Reload (optional)
+### 6. Reload (optional)
 
 After editing the config you can reload without a full restart:
 

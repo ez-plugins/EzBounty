@@ -6,19 +6,19 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 
 ## Features
 
-- **Interactive GUI** — Paginated bounty list, creation, info, and history screens
-- **Multi-contributor Support** — Multiple players can contribute to the same bounty
-- **Bounty Withdraw** — Contributors can reclaim their stake (optional configurable fee)
-- **Auto-expiry** — Bounties expire after a set number of hours, with full contributor refunds
-- **Payout History** — Paginated history GUI with timestamps
-- **Player Statistics** — Lifetime stats: bounties placed, total spent, total earned
-- **Leaderboard** — Top bounty earners GUI
-- **Hunter's Tracker** — Optional, off by default: pay to point your compass at a player with a bounty
-- **Flexible Storage** — YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
-- **Vault Integration** — Works with any Vault-compatible economy plugin
-- **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards
-- **Folia-compatible** — Safe on threaded-region servers (Folia)
-- **Developer API** — Query and remove bounties from other plugins
+- **Interactive GUI**: Paginated bounty list, creation, info, and history screens
+- **Multi-contributor Support**: Multiple players can contribute to the same bounty
+- **Bounty Withdraw**: Contributors can reclaim their stake (optional configurable fee)
+- **Auto-expiry**: Bounties expire after a set number of hours, with full contributor refunds
+- **Payout History**: Paginated history GUI with timestamps
+- **Player Statistics**: Lifetime bounties placed, total spent, total earned
+- **Leaderboard**: Top bounty earners GUI
+- **Hunter's Tracker**: Optional and off by default. Pay to point your compass at a player with a bounty
+- **Flexible Storage**: YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
+- **Vault Integration**: Works with any Vault-compatible economy plugin
+- **PlaceholderAPI**: `%ezbounty_*%` placeholders for scoreboards
+- **Folia-compatible**: Safe on threaded-region servers (Folia)
+- **Developer API**: Query and remove bounties from other plugins
 
 ## Screenshots
 
@@ -55,14 +55,14 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 
 ## Storage
 
-### YAML (default — no database required)
+### YAML (default, no database required)
 
 ```yaml
 storage:
   type: yaml
 ```
 
-### SQLite (embedded — no server required)
+### SQLite (embedded, no server required)
 
 ```yaml
 storage:
