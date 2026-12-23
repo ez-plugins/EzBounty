@@ -1,5 +1,6 @@
 package com.github.ezplugins.ezbounty.gui;
 
+import com.github.ezplugins.ezbounty.util.SchedulerCompat;
 import com.github.ezplugins.ezbounty.model.PayoutRecord;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
@@ -75,7 +76,7 @@ public class PayoutDetailGUI extends BaseGUI {
         if (slot == 27 - 1) {
             if (historyGui != null) {
                 // open history on next tick after clearing cursor to avoid desync
-                plugin.getServer().getScheduler().runTask(plugin, () -> historyGui.open(player));
+                SchedulerCompat.runForEntity(plugin, player, () -> historyGui.open(player));
             } else {
                 player.closeInventory();
             }

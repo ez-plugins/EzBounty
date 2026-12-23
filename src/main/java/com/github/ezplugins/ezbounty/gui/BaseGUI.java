@@ -1,5 +1,6 @@
 package com.github.ezplugins.ezbounty.gui;
 
+import com.github.ezplugins.ezbounty.util.SchedulerCompat;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -100,7 +101,7 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
             // Nothing actionable
             if (event.getCursor() != null || risky) {
                 // clear cursor and resync client next tick
-                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                SchedulerCompat.runForEntity(plugin, player, () -> {
                     ((HumanEntity) player).setItemOnCursor(null);
                     player.updateInventory();
                 });
@@ -109,7 +110,7 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
         }
 
         if (event.getCursor() != null || risky) {
-            plugin.getServer().getScheduler().runTask(plugin, () -> {
+            SchedulerCompat.runForEntity(plugin, player, () -> {
                 ((HumanEntity) player).setItemOnCursor(null);
                 player.updateInventory();
             });
@@ -239,7 +240,7 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
      * Helper to clear the player's cursor and resync client-side inventory on the next tick.
      */
     protected void clearCursorAndResync(Player player) {
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        SchedulerCompat.runForEntity(plugin, player, () -> {
             ((HumanEntity) player).setItemOnCursor(null);
             player.updateInventory();
         });

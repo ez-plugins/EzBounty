@@ -101,7 +101,7 @@ public class BountyInfoGUI extends BaseGUI {
         if (slot == (27 - 1)) {
             clearCursorAndResync(player);
             // open list on next tick to avoid client desync
-            SchedulerCompat.runTask(plugin, () -> listGui.open(player));
+            SchedulerCompat.runForEntity(plugin, player, () -> listGui.open(player));
             return;
         }
         // Otherwise read-only

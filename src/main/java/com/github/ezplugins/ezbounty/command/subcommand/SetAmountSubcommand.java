@@ -107,9 +107,6 @@ public class SetAmountSubcommand implements Subcommand {
                     // Direct contribution update: remove and re-add
                     bounty.getContributors().put(uuid, newContrib);
                 }
-                plugin.getServer().getScheduler().runTaskAsynchronously(plugin,
-                    () -> bountyManager.getBounty(target.getUniqueId())
-                        .ifPresent(b -> {})); // trigger async save via storage
                 bountyManager.createOrAddBounty(target.getUniqueId(), SERVER_UUID, 0); // no-op add just triggers save
             });
         }

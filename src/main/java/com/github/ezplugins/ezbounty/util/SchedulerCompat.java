@@ -1,5 +1,6 @@
 package com.github.ezplugins.ezbounty.util;
 
+import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -69,6 +70,40 @@ public final class SchedulerCompat {
                 .runAtFixedRate(plugin, t -> task.run(), Math.max(1L, delayTicks), periodTicks);
         } else {
             plugin.getServer().getScheduler().runTaskTimer(plugin, task, delayTicks, periodTicks);
+        }
+    }
+
+    // ── entity-bound tasks ───────────────────────────────────────────────────
+
+    /**
+     * Schedules a one-shot task that touches an entity, such as opening a player's inventory.
+     * Runs on the main thread, or on the thread owning the entity's region on Folia.
+     *
+     * @param plugin owning plugin
+     * @param entity entity the task acts on
+     * @param task   task to execute; dropped on Folia if the entity is removed first
+     */
+    public static void runForEntity(Plugin plugin, Entity entity, Runnable task) {
+        if (IS_FOLIA) {
+            entity.getScheduler().run(plugin, t -> task.run(), null);
+        } else {
+            plugin.getServer().getScheduler().runTask(plugin, task);
+        }
+    }
+
+    /**
+     * Delayed variant of {@link #runForEntity(Plugin, Entity, Runnable)}.
+     *
+     * @param plugin     owning plugin
+     * @param entity     entity the task acts on
+     * @param task       task to execute
+     * @param delayTicks delay in ticks (at least 1 on Folia)
+     */
+    public static void runForEntityLater(Plugin plugin, Entity entity, Runnable task, long delayTicks) {
+        if (IS_FOLIA) {
+            entity.getScheduler().runDelayed(plugin, t -> task.run(), null, Math.max(1L, delayTicks));
+        } else {
+            plugin.getServer().getScheduler().runTaskLater(plugin, task, delayTicks);
         }
     }
 
