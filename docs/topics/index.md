@@ -18,21 +18,21 @@ A professional, feature-complete bounty system for Paper, Spigot, and Folia serv
 
 ## Features
 
-- **Bounty system** — players place, add to, and withdraw from bounties on each other
-- **Hunter's tracker** — optional paid compass tracking of bounty targets ([settings](configuration.md#hunters-tracker))
-- **Multi-contributor** — multiple players can contribute to the same bounty
-- **GUI-driven** — all interaction happens through polished inventory GUIs
-- **Flexible storage** — YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
-- **Auto-expiry** — bounties expire after a configurable number of hours, with full contributor refunds
-- **Bounty withdraw** — contributors can withdraw their stake (with optional fee) at any time
-- **Leaderboard** — tracks and displays top bounty earners
-- **Player stats** — lifetime stats per player (bounties placed, total spent, total earned)
-- **Payout history** — paginated history GUI with timestamps
-- **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards and other plugins
-- **Vault economy** — integrates with any Vault-compatible economy plugin
-- **Folia-compatible** — all schedulers routed through `SchedulerCompat` for thread-region safety
-- **Developer API** — query and remove bounties from other plugins
-- **bStats metrics** — anonymous usage statistics
+- **Bounty system**: players place, add to, and withdraw from bounties on each other
+- **Hunter's tracker**: optional paid compass tracking of bounty targets ([settings](configuration.md#hunters-tracker))
+- **Multi-contributor**: multiple players can contribute to the same bounty
+- **GUI-driven**: all interaction happens through polished inventory GUIs
+- **Flexible storage**: YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
+- **Auto-expiry**: bounties expire after a configurable number of hours, with full contributor refunds
+- **Bounty withdraw**: contributors can withdraw their stake (with optional fee) at any time
+- **Leaderboard**: tracks and displays top bounty earners
+- **Player stats**: lifetime stats per player (bounties placed, total spent, total earned)
+- **Payout history**: paginated history GUI with timestamps
+- **PlaceholderAPI**: `%ezbounty_*%` placeholders for scoreboards and other plugins
+- **Vault economy**: integrates with any Vault-compatible economy plugin
+- **Folia-compatible**: all schedulers routed through `SchedulerCompat` for thread-region safety
+- **Developer API**: query and remove bounties from other plugins
+- **bStats metrics**: anonymous usage statistics
 
 ---
 

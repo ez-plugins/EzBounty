@@ -19,7 +19,7 @@ All player-facing text in EzBounty is configurable in `plugins/EzBounty/messages
 
 ## Format
 
-Messages use [MiniMessage](https://docs.advntr.dev/minimessage/format.html) — Adventure's
+Messages use [MiniMessage](https://docs.advntr.dev/minimessage/format.html), Adventure's
 XML-inspired tag format.
 
 ```yaml
@@ -54,7 +54,7 @@ Full syntax reference: [https://docs.advntr.dev/minimessage/format.html](https:/
 ## Placeholders
 
 The following `{placeholder}` tokens are replaced at runtime. Not all tokens are available in every
-message — only the ones that make sense for a given event are provided.
+message; only the ones that make sense for a given event are provided.
 
 | Token | Description |
 |-------|-------------|
