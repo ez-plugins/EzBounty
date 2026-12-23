@@ -1,6 +1,6 @@
 # EzBounty
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/ez-plugins/EzBounty/releases)
+[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://github.com/ez-plugins/EzBounty/releases)
 [![Java](https://img.shields.io/badge/java-21%2B-orange.svg)](https://adoptium.net/)
 [![Minecraft](https://img.shields.io/badge/minecraft-1.21.x%20%7C%2026.4.x-brightgreen.svg)](https://papermc.io/)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
@@ -47,7 +47,7 @@ A professional, feature-complete bounty system for **Paper**, **Spigot**, and **
 mvn clean package -DskipTests
 ```
 
-The shaded JAR is output to `target/EzBounty-2.0.0.jar`.
+The shaded JAR is output to `target/EzBounty-2.1.0.jar`.
 
 ---
 
@@ -159,7 +159,7 @@ Both `sqlite` and `mysql` use **[Jaloquent ORM](https://github.com/EzFramework/J
 <dependency>
   <groupId>com.github.EzFramework</groupId>
   <artifactId>EzBounty</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
   <scope>provided</scope>
 </dependency>
 ```

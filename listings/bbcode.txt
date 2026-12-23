@@ -14,6 +14,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 [*][B]Payout History[/B] — Paginated history GUI with timestamps
 [*][B]Player Statistics[/B] — Lifetime stats: bounties placed, total spent, total earned
 [*][B]Leaderboard[/B] — Top bounty earners GUI
+[*][B]Hunter's Tracker[/B] — Optional, off by default: pay to point your compass at a player with a bounty
 [*][B]Flexible Storage[/B] — YAML, SQLite, or MySQL via Jaloquent ORM
 [*][B]Vault Integration[/B] — Works with any Vault-compatible economy plugin
 [*][B]PlaceholderAPI[/B] — [ICODE]%ezbounty_*%[/ICODE] placeholders for scoreboards
@@ -50,7 +51,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 [SIZE=5][B]Installation[/B][/SIZE]
 
 [LIST=1]
-[*]Place [FONT=Courier New]EzBounty-2.0.0.jar[/FONT] in your [FONT=Courier New]plugins[/FONT] folder
+[*]Place [FONT=Courier New]EzBounty-2.1.0.jar[/FONT] in your [FONT=Courier New]plugins[/FONT] folder
 [*]Ensure Vault and an economy plugin are installed
 [*]Restart the server
 [*]Configure [FONT=Courier New]plugins/EzBounty/config.yml[/FONT] as needed
@@ -91,6 +92,7 @@ Both [FONT=Courier New]sqlite[/FONT] and [FONT=Courier New]mysql[/FONT] use Jalo
 [*][ICODE]/bounty add <player> <amount>[/ICODE] — Add to an existing bounty ([FONT=Courier New]ezbounty.create[/FONT])
 [*][ICODE]/bounty info <player>[/ICODE] — View bounty details ([FONT=Courier New]ezbounty.use[/FONT])
 [*][ICODE]/bounty withdraw <player>[/ICODE] — Withdraw your contribution ([FONT=Courier New]ezbounty.withdraw[/FONT])
+[*][ICODE]/bounty track <player|stop>[/ICODE] — Track a bounty target, if enabled ([FONT=Courier New]ezbounty.track[/FONT])
 [*][ICODE]/bounty stats [player][/ICODE] — View player statistics ([FONT=Courier New]ezbounty.stats[/FONT])
 [*][ICODE]/bounty leaderboard[/ICODE] — View top earners ([FONT=Courier New]ezbounty.use[/FONT])
 [*][ICODE]/bounty history [player] [page][/ICODE] — Browse payout history ([FONT=Courier New]ezbounty.use[/FONT])
@@ -109,6 +111,7 @@ Aliases: [ICODE]/bounties[/ICODE], [ICODE]/b[/ICODE]
 [*][FONT=Courier New]ezbounty.claim[/FONT] — Claim bounty rewards on kill (default: true)
 [*][FONT=Courier New]ezbounty.withdraw[/FONT] — Withdraw own contributions (default: true)
 [*][FONT=Courier New]ezbounty.stats[/FONT] — View bounty statistics (default: true)
+[*][FONT=Courier New]ezbounty.track[/FONT] — Use the hunter's tracker, if enabled (default: true)
 [*][FONT=Courier New]ezbounty.exempt[/FONT] — Prevent bounties being placed on this player (default: false)
 [*][FONT=Courier New]ezbounty.admin[/FONT] — Admin commands and reload (default: op)
 [*][FONT=Courier New]ezbounty.admin.remove[/FONT] — Force-remove bounties (default: op)

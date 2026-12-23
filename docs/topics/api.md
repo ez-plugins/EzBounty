@@ -34,7 +34,7 @@ Add JitPack to your repositories and declare EzBounty as a compile-time dependen
 <dependency>
   <groupId>com.github.EzFramework</groupId>
   <artifactId>EzBounty</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -47,7 +47,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.EzFramework:EzBounty:2.0.0")
+    compileOnly("com.github.EzFramework:EzBounty:2.1.0")
 }
 ```
 

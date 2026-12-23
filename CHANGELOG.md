@@ -1,9 +1,20 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
-- Added the hunter's tracker: `/bounty track <player>` and a button in the bounty info menu point your compass at a player who has a bounty. Off by default (`tracker.enabled`), with a configurable Vault price, duration, update interval and cooldown, and a new `ezbounty.track` permission.
-- Fixed errors on Folia and Folia forks caused by direct Bukkit scheduler calls: menus failed to open or go back, and boss bar notifications were never removed.
+### Highlights
+
+- Hunter's tracker: `/bounty track <player>`, or the compass button in the bounty info menu, points your compass at a player who has a bounty. Off by default (`tracker.enabled`), with a configurable Vault price, duration, update interval and cooldown. The target is warned (configurable).
+
+### Fixes
+
+- Folia and Folia forks: menus failed to open or go back, and boss bar notifications were never removed.
+- Messages added by an update were blank when `messages.yml` already existed. Missing keys now come from the bundled file.
+
+### Upgrade notes
+
+- To enable the tracker, add a `tracker` section to your existing `config.yml` (see the [configuration docs](https://github.com/ez-plugins/EzBounty/blob/main/docs/topics/configuration.md#hunters-tracker)) and set `enabled: true`.
+- The new `ezbounty.track` permission is granted to everyone by default.
 
 ## 2.0.0
 

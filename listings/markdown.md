@@ -13,6 +13,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 - **Payout History** — Paginated history GUI with timestamps
 - **Player Statistics** — Lifetime stats: bounties placed, total spent, total earned
 - **Leaderboard** — Top bounty earners GUI
+- **Hunter's Tracker** — Optional, off by default: pay to point your compass at a player with a bounty
 - **Flexible Storage** — YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
 - **Vault Integration** — Works with any Vault-compatible economy plugin
 - **PlaceholderAPI** — `%ezbounty_*%` placeholders for scoreboards
@@ -45,7 +46,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 
 ## Installation
 
-1. Place `EzBounty-2.0.0.jar` in your `plugins` folder
+1. Place `EzBounty-2.1.0.jar` in your `plugins` folder
 2. Ensure Vault and an economy plugin are installed
 3. Restart the server
 4. Configure `plugins/EzBounty/config.yml` as needed
@@ -97,6 +98,7 @@ Both `sqlite` and `mysql` use Jaloquent ORM with automatic schema migrations.
 | `/bounty add <player> <amount>` | Add to an existing bounty | `ezbounty.create` |
 | `/bounty info <player>` | View bounty details | `ezbounty.use` |
 | `/bounty withdraw <player>` | Withdraw your contribution | `ezbounty.withdraw` |
+| `/bounty track <player\|stop>` | Track a bounty target (if enabled) | `ezbounty.track` |
 | `/bounty stats [player]` | View player statistics | `ezbounty.stats` |
 | `/bounty leaderboard` | View top earners | `ezbounty.use` |
 | `/bounty history [player] [page]` | Browse payout history | `ezbounty.use` |
@@ -115,6 +117,7 @@ Aliases: `/bounties`, `/b`
 | `ezbounty.claim` | true | Claim bounty rewards on kill |
 | `ezbounty.withdraw` | true | Withdraw own contributions |
 | `ezbounty.stats` | true | View bounty statistics |
+| `ezbounty.track` | true | Use the hunter's tracker (if enabled) |
 | `ezbounty.exempt` | false | Prevent bounties being placed on this player |
 | `ezbounty.admin` | op | Admin commands and reload |
 | `ezbounty.admin.remove` | op | Force-remove bounties |
