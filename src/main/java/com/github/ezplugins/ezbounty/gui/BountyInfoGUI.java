@@ -2,6 +2,7 @@ package com.github.ezplugins.ezbounty.gui;
 
 import org.bukkit.plugin.java.JavaPlugin;
 import com.github.ezplugins.ezbounty.model.Bounty;
+import com.github.ezplugins.ezbounty.tracker.TrackerManager;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
 import com.github.ezplugins.ezbounty.util.SchedulerCompat;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -29,6 +31,10 @@ public class BountyInfoGUI extends BaseGUI {
     private final CurrencyUtil currency;
     private final JavaPlugin plugin;
     private final BountyListGUI listGui;
+    private final Map<UUID, UUID> viewedTargets = new ConcurrentHashMap<>();
+    private TrackerManager tracker;
+
+    private static final int TRACK_SLOT = 15;
 
     public BountyInfoGUI(JavaPlugin plugin, MessageUtil messages, CurrencyUtil currency, BountyListGUI listGui) {
         super(plugin);
@@ -36,6 +42,10 @@ public class BountyInfoGUI extends BaseGUI {
         this.messages = messages;
         this.currency = currency;
         this.listGui = listGui;
+    }
+
+    public void setTracker(TrackerManager tracker) {
+        this.tracker = tracker;
     }
 
     public void open(Player player, Bounty bounty) {
@@ -82,6 +92,17 @@ public class BountyInfoGUI extends BaseGUI {
         paper.setItemMeta(paperMeta);
         inv.setItem(22, paper);
 
+        viewedTargets.put(player.getUniqueId(), bounty.getTargetUuid());
+        if (canTrack(player, bounty.getTargetUuid())) {
+            ItemStack compass = new ItemStack(Material.COMPASS);
+            ItemMeta compassMeta = compass.getItemMeta();
+            compassMeta.setDisplayName(messages.getMessage("gui-info-track"));
+            compassMeta.setLore(List.of(messages.getMessage("gui-info-track-price",
+                MessageUtil.placeholders().add("price", currency.format(tracker.settings().price())).build())));
+            compass.setItemMeta(compassMeta);
+            inv.setItem(TRACK_SLOT, compass);
+        }
+
         // Back button (bottom-right)
         ItemStack back = new ItemStack(Material.ARROW);
         ItemMeta backMeta = back.getItemMeta();
@@ -104,7 +125,21 @@ public class BountyInfoGUI extends BaseGUI {
             SchedulerCompat.runForEntity(plugin, player, () -> listGui.open(player));
             return;
         }
+        UUID targetId = viewedTargets.get(player.getUniqueId());
+        if (slot == TRACK_SLOT && targetId != null && canTrack(player, targetId)) {
+            String name = Bukkit.getOfflinePlayer(targetId).getName();
+            SchedulerCompat.runForEntity(plugin, player, () -> {
+                player.closeInventory();
+                tracker.start(player, targetId, name != null ? name : "Unknown");
+            });
+        }
         // Otherwise read-only
+    }
+
+    private boolean canTrack(Player player, UUID targetId) {
+        return tracker != null && tracker.settings().enabled()
+            && player.hasPermission(TrackerManager.PERMISSION)
+            && !player.getUniqueId().equals(targetId);
     }
 
     @Override

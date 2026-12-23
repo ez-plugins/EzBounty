@@ -28,6 +28,7 @@ Aliases: `/bounties`, `/b`
 | `/bounty add <player> <amount>` | Contribute to an existing bounty | `ezbounty.create` |
 | `/bounty info <player>` | View bounty details and contributors for a player | `ezbounty.use` |
 | `/bounty withdraw <player>` | Withdraw your own contribution from a bounty | `ezbounty.withdraw` |
+| `/bounty track <player\|stop>` | Point your compass at a bounty target ([if enabled](configuration.md#hunters-tracker)) | `ezbounty.track` |
 | `/bounty stats [player]` | View your own (or another player's) bounty stats | `ezbounty.stats` |
 | `/bounty leaderboard` | View the top bounty collectors | `ezbounty.use` |
 | `/bounty history [player] [page]` | Browse payout history | `ezbounty.use` |

@@ -12,6 +12,7 @@ A professional, feature-complete bounty system for **Paper**, **Spigot**, and **
 ## Features
 
 - GUI-driven bounty management — list, create, inspect, and manage bounties entirely through inventory GUIs
+- Hunter's tracker (optional, off by default) — pay to point your compass at a player with a bounty
 - Multi-contributor bounties — multiple players can contribute to the same bounty on a target
 - Bounty withdraw — contributors can withdraw their stake at any time (optional fee)
 - Auto-expiry — bounties expire after a configurable number of hours, automatically refunding contributors
@@ -70,6 +71,7 @@ The shaded JAR is output to `target/EzBounty-2.0.0.jar`.
 | `/bounty add <player> <amount>` | Add to an existing bounty | `ezbounty.create` |
 | `/bounty info <player>` | View bounty details | `ezbounty.use` |
 | `/bounty withdraw <player>` | Withdraw your contribution | `ezbounty.withdraw` |
+| `/bounty track <player\|stop>` | Track a bounty target (when enabled) | `ezbounty.track` |
 | `/bounty stats [player]` | View player statistics | `ezbounty.stats` |
 | `/bounty leaderboard` | View top earners | `ezbounty.use` |
 | `/bounty history [player] [page]` | Browse payout history | `ezbounty.use` |
@@ -89,6 +91,7 @@ Aliases: `/bounties`, `/b`
 | `ezbounty.create` | `true` | Place and contribute to bounties |
 | `ezbounty.claim` | `true` | Claim bounty rewards on kill |
 | `ezbounty.withdraw` | `true` | Withdraw own contributions |
+| `ezbounty.track` | `true` | Use the hunter's tracker (when enabled) |
 | `ezbounty.stats` | `true` | View bounty statistics |
 | `ezbounty.exempt` | `false` | Prevent bounties being placed on this player |
 | `ezbounty.admin` | `op` | Admin commands and reload |

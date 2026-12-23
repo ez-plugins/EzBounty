@@ -1,5 +1,8 @@
 package com.github.ezplugins.ezbounty;
 
+import java.nio.charset.StandardCharsets;
+import java.io.InputStreamReader;
+import com.github.ezplugins.ezbounty.tracker.TrackerManager;
 import com.github.ezplugins.ezbounty.api.EzBountyAPI;
 import com.github.ezplugins.ezbounty.config.BountyConfig;
 import com.github.ezplugins.ezbounty.placeholder.EzBountyExpansion;
@@ -44,6 +47,7 @@ public final class EzBountyPlugin extends JavaPlugin {
     private CurrencyUtil currencyUtil;
     private BountyListGUI listGUI;
     private BountyInfoGUI infoGUI;
+    private TrackerManager tracker;
     
     @Override
     public void onEnable() {
@@ -57,7 +61,7 @@ public final class EzBountyPlugin extends JavaPlugin {
         
         // Load messages config
         File messagesFile = new File(getDataFolder(), "messages.yml");
-        FileConfiguration messagesConfig = YamlConfiguration.loadConfiguration(messagesFile);
+        FileConfiguration messagesConfig = loadMessages(messagesFile);
         
         // Initialize utilities
         messageUtil = new MessageUtil(messagesConfig);
@@ -89,9 +93,14 @@ public final class EzBountyPlugin extends JavaPlugin {
         infoGUI = new BountyInfoGUI(this, messageUtil, currencyUtil, listGUI);
         listGUI.setInfoGui(infoGUI);
         
+        // Hunter's tracker; does nothing until tracker.enabled is set
+        tracker = new TrackerManager(this, bountyManager, economy, messageUtil, currencyUtil);
+        infoGUI.setTracker(tracker);
+        SchedulerCompat.runTaskTimer(this, tracker, 20L, 20L);
+
         // Register commands
         BountyCommand bountyCommand = new BountyCommand(this, bountyManager, economy, 
-            messageUtil, currencyUtil, listGUI, infoGUI);
+            messageUtil, currencyUtil, listGUI, infoGUI, tracker);
         getCommand("bounty").setExecutor(bountyCommand);
         getCommand("bounty").setTabCompleter(bountyCommand);
         
@@ -145,6 +154,9 @@ public final class EzBountyPlugin extends JavaPlugin {
         if (bountyManager != null) {
             bountyManager.saveAll().join();
             bountyManager.close();
+        }
+        if (tracker != null) {
+            tracker.clear();
         }
         // Cleanup GUI open inventories to avoid lingering references
         if (listGUI != null) {
@@ -200,8 +212,28 @@ public final class EzBountyPlugin extends JavaPlugin {
     public void reloadMessages() {
         saveResource("messages.yml", false);
         File messagesFile = new File(getDataFolder(), "messages.yml");
-        FileConfiguration newConfig = YamlConfiguration.loadConfiguration(messagesFile);
-        messageUtil.update(newConfig);
+        messageUtil.update(loadMessages(messagesFile));
+    }
+
+    /**
+     * Loads messages.yml, taking keys the file lacks (added by an update) from the bundled copy.
+     */
+    private FileConfiguration loadMessages(File file) {
+        FileConfiguration loaded = YamlConfiguration.loadConfiguration(file);
+        try (InputStream in = getResource("messages.yml")) {
+            if (in != null) {
+                FileConfiguration bundled = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(in, StandardCharsets.UTF_8));
+                for (String key : bundled.getKeys(true)) {
+                    if (!loaded.contains(key)) {
+                        loaded.set(key, bundled.get(key));
+                    }
+                }
+            }
+        } catch (IOException e) {
+            getLogger().warning("Could not read the bundled messages.yml: " + e.getMessage());
+        }
+        return loaded;
     }
 
     public MessageUtil getMessageUtil() {
