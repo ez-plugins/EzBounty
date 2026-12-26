@@ -1,5 +1,6 @@
 package com.github.ezplugins.ezbounty.manager;
 
+import com.github.ezplugins.ezbounty.metrics.ActivityStats;
 import com.github.ezplugins.ezbounty.config.BountyConfig;
 import com.github.ezplugins.ezbounty.model.Bounty;
 import com.github.ezplugins.ezbounty.model.PayoutRecord;
@@ -33,6 +34,11 @@ public class BountyManager {
     private final Map<UUID, Double> totalSpent;
     // Stats: number of bounties placed by a player (counts individual create calls)
     private final Map<UUID, Integer> bountiesPlaced;
+
+    // Activity since the last bStats submission
+    private final ActivityStats activityStats = new ActivityStats();
+    /** Contributor under which admin adjustments are booked. */
+    private static final UUID SERVER_UUID = new UUID(0, 0);
 
     public BountyManager(Logger logger, BountyConfig config, StorageProvider storage) {
         this.logger = logger;
@@ -70,6 +76,10 @@ public class BountyManager {
         }));
     }
 
+    public ActivityStats getActivityStats() {
+        return activityStats;
+    }
+
     /** Get a bounty by target UUID. */
     public Optional<Bounty> getBounty(UUID targetUuid) {
         return Optional.ofNullable(activeBounties.get(targetUuid));
@@ -89,6 +99,11 @@ public class BountyManager {
         long expiryTime = expiryHours > 0
             ? System.currentTimeMillis() + expiryHours * 3_600_000L
             : 0L;
+
+        // Admin adjustments are not player activity
+        if (amount > 0 && !SERVER_UUID.equals(contributor)) {
+            activityStats.bountyPlaced();
+        }
 
         Bounty existing = activeBounties.get(targetUuid);
         if (existing == null) {

@@ -47,7 +47,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 
 ## Installation
 
-1. Place `EzBounty-2.1.0.jar` in your `plugins` folder
+1. Place `EzBounty-2.1.1.jar` in your `plugins` folder
 2. Ensure Vault and an economy plugin are installed
 3. Restart the server
 4. Configure `plugins/EzBounty/config.yml` as needed

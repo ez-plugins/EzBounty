@@ -23,6 +23,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.github.ezplugins.ezbounty.metrics.MetricsCharts;
 import org.bstats.bukkit.Metrics;
 
 import java.io.File;
@@ -38,9 +39,10 @@ import java.util.logging.Level;
 public final class EzBountyPlugin extends JavaPlugin {
     
     private static final String DISPLAY_NAME = "EzBounty";
-    private static final int BSTATS_PLUGIN_ID = 23456; // Replace with actual bStats ID
+    private static final int BSTATS_PLUGIN_ID = 36298;
     
     private Economy economy;
+    private String storageType;
     private StorageProvider storage;
     private BountyManager bountyManager;
     private MessageUtil messageUtil;
@@ -109,7 +111,8 @@ public final class EzBountyPlugin extends JavaPlugin {
             new BountyClaimListener(this, bountyManager, economy, messageUtil, currencyUtil), this);
         
         // Setup bStats
-        new Metrics(this, BSTATS_PLUGIN_ID);
+        MetricsCharts.register(new Metrics(this, BSTATS_PLUGIN_ID), this,
+            storageType, bountyManager.getActivityStats());
 
         // Register PlaceholderAPI expansion if available
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -184,7 +187,9 @@ public final class EzBountyPlugin extends JavaPlugin {
     }
     
     private boolean setupStorage() {
-        String storageType = getConfig().getString("storage.type", "yaml").toLowerCase();
+        String configured = getConfig().getString("storage.type", "yaml").toLowerCase();
+        // Unknown values fall back to YAML
+        storageType = configured.equals("mysql") || configured.equals("sqlite") ? configured : "yaml";
         
         switch (storageType) {
             case "mysql":

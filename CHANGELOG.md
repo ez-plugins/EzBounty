@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.1
+
+### Highlights
+
+- More bStats graphs: storage type, hunter's tracker on or off, active anti-abuse protections, bounties placed, bounties claimed and denied claims by reason. All are anonymous totals and settings, and follow the server's bStats opt-out.
+
+### Fixes
+
+- bStats reported to a placeholder plugin ID, so no usage was recorded.
+
 ## 2.1.0
 
 ### Highlights

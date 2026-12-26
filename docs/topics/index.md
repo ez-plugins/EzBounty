@@ -32,7 +32,7 @@ A professional, feature-complete bounty system for Paper, Spigot, and Folia serv
 - **Vault economy**: integrates with any Vault-compatible economy plugin
 - **Folia-compatible**: all schedulers routed through `SchedulerCompat` for thread-region safety
 - **Developer API**: query and remove bounties from other plugins
-- **bStats metrics**: anonymous usage statistics
+- **bStats metrics**: anonymous usage statistics, including storage type, tracker and anti-abuse settings, and counts of bounties placed, claimed and denied claims
 
 ---
 

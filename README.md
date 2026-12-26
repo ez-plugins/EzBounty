@@ -1,6 +1,6 @@
 # EzBounty
 
-[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://github.com/ez-plugins/EzBounty/releases)
+[![Version](https://img.shields.io/badge/version-2.1.1-blue.svg)](https://github.com/ez-plugins/EzBounty/releases)
 [![Java](https://img.shields.io/badge/java-21%2B-orange.svg)](https://adoptium.net/)
 [![Minecraft](https://img.shields.io/badge/minecraft-1.21.x%20%7C%2026.x-brightgreen.svg)](https://papermc.io/)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
@@ -27,7 +27,7 @@ A professional, feature-complete bounty system for **Paper**, **Spigot**, and **
 - PlaceholderAPI: `%ezbounty_*%` placeholders for scoreboards and other plugins
 - Developer API: query and remove bounties from other plugins
 - **Folia-compatible**: all scheduler calls are routed through `SchedulerCompat` for region-thread safety
-- bStats metrics
+- bStats metrics, including storage type, tracker and anti-abuse settings, and counts of bounties placed, claimed and denied claims
 
 ---
 
@@ -53,7 +53,7 @@ Building requires Maven 3.9 or newer.
 mvn clean package -DskipTests
 ```
 
-The shaded JAR is output to `target/EzBounty-2.1.0.jar`.
+The shaded JAR is output to `target/EzBounty-2.1.1.jar`.
 
 ---
 
