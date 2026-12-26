@@ -34,7 +34,7 @@ EzBounty is available through [JitPack](https://jitpack.io/#ez-plugins/EzBounty)
 <dependency>
   <groupId>com.github.ez-plugins</groupId>
   <artifactId>EzBounty</artifactId>
-  <version>v2.1.0</version>
+  <version>v2.1.1</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -47,7 +47,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.ez-plugins:EzBounty:v2.1.0")
+    compileOnly("com.github.ez-plugins:EzBounty:v2.1.1")
 }
 ```
 

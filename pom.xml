@@ -17,7 +17,7 @@
 
     <groupId>com.github.ezplugins</groupId>
     <artifactId>ezbounty</artifactId>
-    <version>2.1.0</version>
+    <version>2.1.1</version>
     <name>EzBounty</name>
     <description>Professional bounty system with GUI, Vault integration, and flexible storage.</description>
     <packaging>jar</packaging>

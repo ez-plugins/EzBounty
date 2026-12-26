@@ -74,6 +74,7 @@ public class BountyClaimListener implements Listener {
         ClaimVerdict verdict = guard.check(killer.getUniqueId(), victim.getUniqueId(),
             ipOf(killer), ipOf(victim), bounty.getContributors().keySet(), now);
         if (!verdict.isAllowed()) {
+            bountyManager.getActivityStats().claimDenied(verdict);
             messages.send(killer, verdict.messageKey(), MessageUtil.placeholders()
                 .add("target", victim.getName())
                 .build());
@@ -89,6 +90,7 @@ public class BountyClaimListener implements Listener {
         bountyManager.recordPayout(killer.getUniqueId(), victim.getUniqueId(), payout);
         bountyManager.removeBounty(victim.getUniqueId());
         guard.recordClaim(killer.getUniqueId(), victim.getUniqueId(), now);
+        bountyManager.getActivityStats().bountyClaimed();
 
         String claimedMsg = messages.getMessage("bounty-claimed", MessageUtil.placeholders()
             .add("amount", currency.format(payout))
