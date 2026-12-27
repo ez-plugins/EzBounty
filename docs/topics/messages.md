@@ -62,7 +62,7 @@ message; only the ones that make sense for a given event are provided.
 | `{player}` | The player who performed the action |
 | `{target}` | The player the bounty is placed on |
 | `{killer}` | The player who claimed the bounty |
-| `{amount}` | A formatted currency amount (e.g. `$1,500.00`) |
+| `{amount}` | A formatted currency amount (e.g. `$1,500.00`, or `$1.5k` with [short amounts](configuration.md#short-amounts) on) |
 | `{total}` | The new total bounty after an addition |
 | `{count}` | A numeric count (contributors, history entries, etc.) |
 | `{date}` | Formatted timestamp |

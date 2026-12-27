@@ -38,7 +38,7 @@ back_to_top: true
 back_to_top_text: "Back to top"
 
 footer_content: >-
-  Copyright &copy; 2024&ndash;2026 Gyvex.
+  Copyright &copy; 2024-2026 Gyvex.
   Distributed under the
   <a href="https://github.com/ez-plugins/EzBounty/blob/main/LICENSE">MIT License</a>.
 

@@ -211,6 +211,11 @@ public final class EzBountyPlugin extends JavaPlugin {
         return storage.init();
     }
 
+    /** Apply the {@code currency} section of a reloaded config.yml. */
+    public void reloadCurrency() {
+        currencyUtil.reload(getConfig().getConfigurationSection("currency"));
+    }
+
     /**
      * Reload messages.yml and hot-swap the MessageUtil configuration.
      */

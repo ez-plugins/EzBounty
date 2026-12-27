@@ -1,4 +1,4 @@
-name: Smoke — Spigot
+name: Smoke (Spigot)
 
 on:
   push:
@@ -82,7 +82,7 @@ jobs:
               exit 0
             fi
             if grep -qE "Error occurred while enabling EzBounty|NoClassDefFoundError|Disabling EzBounty" server.log 2>/dev/null; then
-              echo "✗ Plugin failed to enable — see server.log"
+              echo "✗ Plugin failed to enable, see server.log"
               cat server.log
               exit 1
             fi

@@ -148,7 +148,7 @@ public class BountyManager {
         bounty.getContributors().remove(contributor);
 
         if (bounty.getContributors().isEmpty()) {
-            // No more contributors — remove bounty entirely
+            // No more contributors, so remove bounty entirely
             activeBounties.remove(targetUuid);
             storage.removeBounty(targetUuid);
         } else {

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.2.0
+
+### Highlights
+
+- Short money amounts: show 3000 as `$3k` and 6000000 as `$6m` in menus, messages and placeholders. Off by default (`currency.compact.enabled`).
+
+### Fixes
+
+- `/bounty reload` now applies changes to the `currency` settings.
+- A `.` thousands separator with a `,` decimal separator now works.
+- Amounts below 1 show a leading zero (`$0.50` instead of `$.50`).
+
+### Upgrade notes
+
+- To use short amounts, add a `compact` section under `currency` in your existing `config.yml` (see the [configuration docs](https://github.com/ez-plugins/EzBounty/blob/main/docs/topics/configuration.md#short-amounts)) and set `enabled: true`.
+
 ## 2.1.1
 
 ### Highlights

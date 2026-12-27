@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * /bounty setamount <player> <amount> — admin command to directly set a bounty's total.
+ * /bounty setamount <player> <amount>: admin command to directly set a bounty's total.
  * Adjusts the "server" contributor entry to reach the desired amount.
  * If no bounty exists, creates one owned entirely by the server (nil UUID).
  */
