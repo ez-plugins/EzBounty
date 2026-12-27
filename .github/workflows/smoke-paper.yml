@@ -1,4 +1,4 @@
-name: Smoke — Paper
+name: Smoke (Paper)
 
 on:
   push:
@@ -75,7 +75,7 @@ jobs:
               exit 0
             fi
             if grep -q "FAILED TO LOAD" server.log 2>/dev/null; then
-              echo "✗ Plugin failed to load — see server.log"
+              echo "✗ Plugin failed to load, see server.log"
               cat server.log
               exit 1
             fi

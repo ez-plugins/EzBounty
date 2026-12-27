@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Unit tests for the {@link Bounty} domain model.
  *
- * <p>No Bukkit dependency is required here — {@code Bounty} is pure Java.</p>
+ * <p>No Bukkit dependency is required here: {@code Bounty} is pure Java.</p>
  */
 public class BountyTest {
 

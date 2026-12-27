@@ -1,6 +1,6 @@
 # EzBounty
 
-[![Version](https://img.shields.io/badge/version-2.1.1-blue.svg)](https://github.com/ez-plugins/EzBounty/releases)
+[![Version](https://img.shields.io/badge/version-2.2.0-blue.svg)](https://github.com/ez-plugins/EzBounty/releases)
 [![Java](https://img.shields.io/badge/java-21%2B-orange.svg)](https://adoptium.net/)
 [![Minecraft](https://img.shields.io/badge/minecraft-1.21.x%20%7C%2026.x-brightgreen.svg)](https://papermc.io/)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
@@ -24,6 +24,7 @@ A professional, feature-complete bounty system for **Paper**, **Spigot**, and **
 - Anti-abuse: blocks same-IP, contributor, repeat-kill and over-limit claims (see [configuration](docs/topics/configuration.md#anti-abuse))
 - Flexible storage: YAML, SQLite, or MySQL via **[Jaloquent ORM](https://github.com/EzFramework/Jaloquent)**
 - Vault economy: works with any Vault-compatible economy plugin
+- Money formatting: symbol, separators, decimals and optional short amounts such as `$3k` and `$6m` (see [configuration](docs/topics/configuration.md#currency))
 - PlaceholderAPI: `%ezbounty_*%` placeholders for scoreboards and other plugins
 - Developer API: query and remove bounties from other plugins
 - **Folia-compatible**: all scheduler calls are routed through `SchedulerCompat` for region-thread safety
@@ -53,7 +54,7 @@ Building requires Maven 3.9 or newer.
 mvn clean package -DskipTests
 ```
 
-The shaded JAR is output to `target/EzBounty-2.1.1.jar`.
+The shaded JAR is output to `target/EzBounty-2.2.0.jar`.
 
 ---
 

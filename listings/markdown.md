@@ -13,6 +13,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 - **Payout History**: Paginated history GUI with timestamps
 - **Player Statistics**: Lifetime bounties placed, total spent, total earned
 - **Leaderboard**: Top bounty earners GUI
+- **Short money amounts**: Optionally show 3000 as `$3k` and 6000000 as `$6m`
 - **Hunter's Tracker**: Optional and off by default. Pay to point your compass at a player with a bounty
 - **Flexible Storage**: YAML, SQLite, or MySQL via [Jaloquent ORM](https://github.com/EzFramework/Jaloquent)
 - **Vault Integration**: Works with any Vault-compatible economy plugin
@@ -47,7 +48,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 
 ## Installation
 
-1. Place `EzBounty-2.1.1.jar` in your `plugins` folder
+1. Place `EzBounty-2.2.0.jar` in your `plugins` folder
 2. Ensure Vault and an economy plugin are installed
 3. Restart the server
 4. Configure `plugins/EzBounty/config.yml` as needed
@@ -131,7 +132,7 @@ Aliases: `/bounties`, `/b`
 | `%ezbounty_active_count%` | Number of active bounties |
 | `%ezbounty_target_bounty_<player>%` | Bounty on a player |
 | `%ezbounty_stats_earned_<player>%` | Total a player has earned from claims |
-| `%ezbounty_top_1_name%` – `%ezbounty_top_10_name%` | Leaderboard name |
-| `%ezbounty_top_1_amount%` – `%ezbounty_top_10_amount%` | Leaderboard amount |
+| `%ezbounty_top_1_name%` to `%ezbounty_top_10_name%` | Leaderboard name |
+| `%ezbounty_top_1_amount%` to `%ezbounty_top_10_amount%` | Leaderboard amount |
 
 [![Try the other Minecraft plugins in the EzPlugins series](https://i.ibb.co/PzfjNjh0/ezplugins-try-other-plugins.png)](https://modrinth.com/collection/Q98Ov6dA)

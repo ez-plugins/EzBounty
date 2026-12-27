@@ -14,6 +14,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 [*][B]Payout History[/B]: Paginated history GUI with timestamps
 [*][B]Player Statistics[/B]: Lifetime bounties placed, total spent, total earned
 [*][B]Leaderboard[/B]: Top bounty earners GUI
+[*][B]Short money amounts[/B]: Optionally show 3000 as $3k and 6000000 as $6m
 [*][B]Hunter's Tracker[/B]: Optional and off by default. Pay to point your compass at a player with a bounty
 [*][B]Flexible Storage[/B]: YAML, SQLite, or MySQL via Jaloquent ORM
 [*][B]Vault Integration[/B]: Works with any Vault-compatible economy plugin
@@ -52,7 +53,7 @@ Professional, feature-complete bounty system for Paper, Spigot, and Folia server
 [SIZE=5][B]Installation[/B][/SIZE]
 
 [LIST=1]
-[*]Place [FONT=Courier New]EzBounty-2.1.1.jar[/FONT] in your [FONT=Courier New]plugins[/FONT] folder
+[*]Place [FONT=Courier New]EzBounty-2.2.0.jar[/FONT] in your [FONT=Courier New]plugins[/FONT] folder
 [*]Ensure Vault and an economy plugin are installed
 [*]Restart the server
 [*]Configure [FONT=Courier New]plugins/EzBounty/config.yml[/FONT] as needed
@@ -125,8 +126,8 @@ Aliases: [ICODE]/bounties[/ICODE], [ICODE]/b[/ICODE]
 [*][ICODE]%ezbounty_active_count%[/ICODE]: Number of active bounties
 [*][ICODE]%ezbounty_target_bounty_<player>%[/ICODE]: Bounty on a player
 [*][ICODE]%ezbounty_stats_earned_<player>%[/ICODE]: Total a player has earned from claims
-[*][ICODE]%ezbounty_top_1_name%[/ICODE] – [ICODE]%ezbounty_top_10_name%[/ICODE]: Leaderboard names
-[*][ICODE]%ezbounty_top_1_amount%[/ICODE] – [ICODE]%ezbounty_top_10_amount%[/ICODE]: Leaderboard amounts
+[*][ICODE]%ezbounty_top_1_name%[/ICODE] to [ICODE]%ezbounty_top_10_name%[/ICODE]: Leaderboard names
+[*][ICODE]%ezbounty_top_1_amount%[/ICODE] to [ICODE]%ezbounty_top_10_amount%[/ICODE]: Leaderboard amounts
 [/LIST]
 
 [URL='https://modrinth.com/collection/Q98Ov6dA'][IMG]https://i.ibb.co/PzfjNjh0/ezplugins-try-other-plugins.png[/IMG][/URL]

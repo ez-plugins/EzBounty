@@ -1,26 +1,26 @@
 ---
 default: true
 
-# MD013 — line-length: long tables, code blocks, and MiniMessage strings are acceptable
+# MD013: line-length: long tables, code blocks, and MiniMessage strings are acceptable
 MD013: false
 
-# MD022 — blanks-around-headings: kramdown inline attribute lists ({: .no_toc })
+# MD022: blanks-around-headings: kramdown inline attribute lists ({: .no_toc })
 # follow headings without a blank line
 MD022: false
 
-# MD033 — no-inline-html: badges, Jekyll liquid tags, and footnote anchors use HTML
+# MD033: no-inline-html: badges, Jekyll liquid tags, and footnote anchors use HTML
 MD033: false
 
-# MD041 — first-line-heading: YAML front matter (---) precedes the first heading
+# MD041: first-line-heading: YAML front matter (---) precedes the first heading
 MD041: false
 
-# MD024 — no-duplicate-heading: some pages repeat common section names (e.g. "Notes")
+# MD024: no-duplicate-heading: some pages repeat common section names (e.g. "Notes")
 MD024:
   siblings_only: true
 
-# MD025 — single-title: Jekyll front matter `title:` duplicates the page H1 by design
+# MD025: single-title: Jekyll front matter `title:` duplicates the page H1 by design
 MD025:
   front_matter_title: ""
 
-# MD060 — table-column-style: compact tables are used throughout (rule added in newer markdownlint)
+# MD060: table-column-style: compact tables are used throughout (rule added in newer markdownlint)
 MD060: false

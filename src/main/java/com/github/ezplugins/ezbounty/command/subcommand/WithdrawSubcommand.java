@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /bounty withdraw <player> — withdraw the sender's contribution from a bounty.
+ * /bounty withdraw <player>: withdraw the sender's contribution from a bounty.
  * An optional fee (bounty.withdraw-fee-percentage) is deducted before refunding.
  */
 public class WithdrawSubcommand implements Subcommand {

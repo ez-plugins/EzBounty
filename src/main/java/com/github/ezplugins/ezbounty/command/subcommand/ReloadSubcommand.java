@@ -30,6 +30,7 @@ public class ReloadSubcommand implements Subcommand {
 
         plugin.reloadConfig();
         plugin.reloadMessages();
+        plugin.reloadCurrency();
         messages.send(player, "reload-success");
 
         return true;

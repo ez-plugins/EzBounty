@@ -1,4 +1,4 @@
-name: Smoke — Folia
+name: Smoke (Folia)
 
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
           cp folia.jar server/
           cp target/EzBounty-*.jar server/plugins/
 
-          # Minimal config — no Vault so only the YAML storage path is exercised
+          # Minimal config: no Vault, so only the YAML storage path is exercised
           mkdir -p server/plugins/EzBounty
           cat > server/plugins/EzBounty/config.yml <<'EOF'
           storage:
@@ -80,7 +80,7 @@ jobs:
               exit 0
             fi
             if grep -q "FAILED TO LOAD" server.log 2>/dev/null; then
-              echo "✗ Plugin failed to load — see server.log"
+              echo "✗ Plugin failed to load, see server.log"
               cat server.log
               exit 1
             fi

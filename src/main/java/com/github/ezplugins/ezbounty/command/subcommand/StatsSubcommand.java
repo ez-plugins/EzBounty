@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /bounty stats [player] — opens the player stats GUI (or chat for console).
+ * /bounty stats [player]: opens the player stats GUI (or chat for console).
  */
 public class StatsSubcommand implements Subcommand {
     private final BountyManager bountyManager;

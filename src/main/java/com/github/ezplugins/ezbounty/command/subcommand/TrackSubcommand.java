@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /bounty track &lt;player|stop&gt; — point a compass at a player who has a bounty.
+ * /bounty track &lt;player|stop&gt;: point a compass at a player who has a bounty.
  */
 public class TrackSubcommand implements Subcommand {
     private final TrackerManager tracker;

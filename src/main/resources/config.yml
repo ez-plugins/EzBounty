@@ -4,9 +4,9 @@
 # Storage configuration
 storage:
   # Storage type: yaml, sqlite, or mysql
-  # yaml  — flat file (no external database required, good for small servers)
-  # sqlite — embedded SQLite database via Jaloquent (no server required)
-  # mysql  — external MySQL/MariaDB via Jaloquent + HikariCP connection pool
+  # yaml:   flat file (no external database required, good for small servers)
+  # sqlite: embedded SQLite database via Jaloquent (no server required)
+  # mysql:  external MySQL/MariaDB via Jaloquent + HikariCP connection pool
   type: yaml
 
   # SQLite configuration (only used if type is sqlite)
@@ -145,6 +145,16 @@ currency:
   thousands-separator: ","
   # Decimal separator
   decimal-separator: "."
+  # Short amounts: shows 3000 as "$3k" and 6000000 as "$6m".
+  # Only changes how amounts are displayed; players still type full numbers.
+  compact:
+    enabled: false
+    # Amounts below this are shown in full
+    threshold: 1000
+    # Most decimals to show, e.g. 1 shows 1250 as "1.3k". Trailing zeros are dropped.
+    decimal-places: 1
+    # Suffixes for thousands, millions, billions and trillions
+    suffixes: ["k", "m", "b", "t"]
 
 # Performance settings
 performance:

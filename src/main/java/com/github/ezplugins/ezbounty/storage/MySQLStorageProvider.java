@@ -138,7 +138,7 @@ public class MySQLStorageProvider implements StorageProvider {
                 stmt.execute(String.format(
                     "ALTER TABLE %sbounties ADD COLUMN expiry_time BIGINT NOT NULL DEFAULT 0", tablePrefix));
             } catch (SQLException ignored) {
-                // Column already exists — safe to ignore
+                // Column already exists, safe to ignore
             }
         }
     }

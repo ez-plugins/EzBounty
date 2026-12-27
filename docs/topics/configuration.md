@@ -41,7 +41,7 @@ See [Storage](storage.md) for backend-specific configuration.
 | `bounty.max-total-per-player` | `5000000.0` | Max cumulative bounty on one player (`-1` = unlimited) |
 | `bounty.allow-self-bounty` | `false` | Allow players to place bounties on themselves |
 | `bounty.create-cooldown` | `60` | Seconds between a player's bounty creations (`0` = disabled) |
-| `bounty.tax-percentage` | `0.0` | Tax (0–100) deducted from the reward on collection |
+| `bounty.tax-percentage` | `0.0` | Tax (0 to 100) deducted from the reward on collection |
 | `bounty.announce-create` | `true` | Broadcast bounty creation server-wide |
 | `bounty.announce-collect` | `true` | Broadcast bounty collection server-wide |
 | `bounty.refund-on-ban` | `true` | Refund contributors if the target is banned |
@@ -112,6 +112,29 @@ Vanilla compasses spin in the Nether and the End, so only `show-direction` helps
 | `currency.decimal-places` | `2` | Digits after the decimal point |
 | `currency.thousands-separator` | `,` | Character used as thousands separator |
 | `currency.decimal-separator` | `.` | Character used as decimal separator |
+| `currency.compact.enabled` | `false` | Show large amounts in short form |
+| `currency.compact.threshold` | `1000` | Amounts below this are shown in full |
+| `currency.compact.decimal-places` | `1` | Most decimals in short form; trailing zeros are dropped |
+| `currency.compact.suffixes` | `["k", "m", "b", "t"]` | Suffixes for thousands, millions, billions and trillions |
+
+### Short amounts
+
+```yaml
+currency:
+  compact:
+    enabled: true
+```
+
+| Amount | Shown as |
+|--------|----------|
+| 500 | `$500.00` |
+| 3000 | `$3k` |
+| 1250 | `$1.3k` |
+| 6000000 | `$6m` |
+
+The setting applies to menus, chat messages and placeholders. It only changes what is displayed:
+stored values are exact, and players still type full numbers in commands. Short amounts are rounded,
+so raise `decimal-places` if players need more detail.
 
 ---
 
