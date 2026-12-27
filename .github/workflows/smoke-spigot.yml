@@ -34,7 +34,7 @@ jobs:
       # Spigot has no download API; BuildTools compiles it. Cache the result per version.
       - name: Cache Spigot ${{ matrix.mc }}
         id: spigot_cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: spigot-${{ matrix.mc }}.jar
           key: spigot-${{ matrix.mc }}-java${{ matrix.java }}
