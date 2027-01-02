@@ -47,8 +47,19 @@ public class Bounty {
         return new ConcurrentHashMap<>(contributors);
     }
 
+    /**
+     * @throws IllegalArgumentException if the amount is negative, {@code NaN} or infinite
+     */
     public void addContribution(UUID contributor, double amount) {
+        if (!Double.isFinite(amount) || amount < 0) {
+            throw new IllegalArgumentException("Invalid contribution: " + amount);
+        }
         contributors.merge(contributor, amount, Double::sum);
+    }
+
+    /** An independent copy, safe to hand to another thread. */
+    public Bounty copy() {
+        return new Bounty(targetUuid, contributors, createdTime, expiryTime);
     }
 
     public double getTotalAmount() {

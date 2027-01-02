@@ -1,10 +1,8 @@
 package com.github.ezplugins.ezbounty.command.subcommand;
 
-import com.github.ezplugins.ezbounty.EzBountyPlugin;
-import com.github.ezplugins.ezbounty.manager.BountyManager;
-import com.github.ezplugins.ezbounty.util.CurrencyUtil;
+import com.github.ezplugins.ezbounty.service.BountyService;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
-import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -12,25 +10,21 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * /bounty withdraw <player>: withdraw the sender's contribution from a bounty.
  * An optional fee (bounty.withdraw-fee-percentage) is deducted before refunding.
  */
 public class WithdrawSubcommand implements Subcommand {
-    private final EzBountyPlugin plugin;
-    private final BountyManager bountyManager;
-    private final Economy economy;
+    private final BountyService service;
+    private final PlayerLookup players;
     private final MessageUtil messages;
-    private final CurrencyUtil currency;
 
-    public WithdrawSubcommand(EzBountyPlugin plugin, BountyManager bountyManager,
-                               Economy economy, MessageUtil messages, CurrencyUtil currency) {
-        this.plugin = plugin;
-        this.bountyManager = bountyManager;
-        this.economy = economy;
+    public WithdrawSubcommand(BountyService service, PlayerLookup players, MessageUtil messages) {
+        this.service = service;
+        this.players = players;
         this.messages = messages;
-        this.currency = currency;
     }
 
     @Override
@@ -52,60 +46,15 @@ public class WithdrawSubcommand implements Subcommand {
             return true;
         }
 
-        @SuppressWarnings("deprecation")
-        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-
-        if (!target.hasPlayedBefore() && !target.isOnline()) {
+        Optional<OfflinePlayer> target = players.find(args[1]);
+        if (target.isEmpty()) {
             messages.send(player, "player-never-joined", MessageUtil.placeholders()
                 .add("player", args[1])
                 .build());
             return true;
         }
 
-        if (!bountyManager.hasBounty(target.getUniqueId())) {
-            messages.send(player, "no-active-bounty", MessageUtil.placeholders()
-                .add("target", target.getName() != null ? target.getName() : args[1])
-                .build());
-            return true;
-        }
-
-        double feePercent = plugin.getConfig().getDouble("bounty.withdraw-fee-percentage", 0.0);
-        double refunded = bountyManager.withdrawContribution(
-            target.getUniqueId(), player.getUniqueId(), feePercent);
-
-        if (refunded < 0) {
-            messages.send(player, "bounty-not-contributor", MessageUtil.placeholders()
-                .add("target", target.getName() != null ? target.getName() : args[1])
-                .build());
-            return true;
-        }
-
-        economy.depositPlayer(player, refunded);
-
-        double stake = refunded / (1.0 - feePercent / 100.0);
-        String targetName = target.getName() != null ? target.getName() : args[1];
-
-        if (feePercent > 0) {
-            double fee = stake - refunded;
-            messages.send(player, "bounty-withdraw-fee", MessageUtil.placeholders()
-                .add("amount", currency.format(fee))
-                .add("percent", String.format("%.0f", feePercent))
-                .build());
-        }
-
-        messages.send(player, "bounty-withdrawn", MessageUtil.placeholders()
-            .add("amount", currency.format(refunded))
-            .add("target", targetName)
-            .build());
-
-        if (plugin.getConfig().getBoolean("bounty.announce-create", true)) {
-            String broadcast = messages.getMessage("bounty-withdrawn-broadcast", MessageUtil.placeholders()
-                .add("player", player.getName())
-                .add("target", targetName)
-                .build());
-            Bukkit.broadcastMessage(broadcast);
-        }
-
+        service.withdraw(player, target.get(), target.get().getName() != null ? target.get().getName() : args[1]);
         return true;
     }
 

@@ -4,6 +4,7 @@ import com.github.ezplugins.ezbounty.manager.BountyManager;
 import com.github.ezplugins.ezbounty.model.PayoutRecord;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import com.github.ezplugins.ezbounty.gui.PayoutHistoryGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -16,12 +17,15 @@ import java.util.List;
 
 public class HistorySubcommand implements Subcommand {
     private final BountyManager bountyManager;
+    private final PlayerLookup players;
     private final MessageUtil messages;
     private final CurrencyUtil currency;
     private final PayoutHistoryGUI historyGui;
 
-    public HistorySubcommand(BountyManager bountyManager, MessageUtil messages, CurrencyUtil currency, PayoutHistoryGUI historyGui) {
+    public HistorySubcommand(BountyManager bountyManager, PlayerLookup players, MessageUtil messages,
+                             CurrencyUtil currency, PayoutHistoryGUI historyGui) {
         this.bountyManager = bountyManager;
+        this.players = players;
         this.messages = messages;
         this.currency = currency;
         this.historyGui = historyGui;
@@ -87,8 +91,8 @@ public class HistorySubcommand implements Subcommand {
                     messages.send(player, "no-permission-history-others");
                     return true;
                 }
-                OfflinePlayer op = Bukkit.getOfflinePlayer(targetName);
-                if (op == null || (op.getName() == null && !op.hasPlayedBefore())) {
+                OfflinePlayer op = players.find(targetName).orElse(null);
+                if (op == null) {
                     messages.send(player, "player-not-found", MessageUtil.placeholders().add("player", targetName).build());
                     return true;
                 }
@@ -101,8 +105,8 @@ public class HistorySubcommand implements Subcommand {
                 sender.sendMessage("This command can only be used by players for GUI output.");
                 return true;
             }
-            OfflinePlayer op = Bukkit.getOfflinePlayer(targetName);
-            if (op == null || (op.getName() == null && !op.hasPlayedBefore())) {
+            OfflinePlayer op = players.find(targetName).orElse(null);
+            if (op == null) {
                 sender.sendMessage(messages.getMessage("player-not-found", MessageUtil.placeholders().add("player", targetName).build()));
                 return true;
             }

@@ -3,6 +3,7 @@ package com.github.ezplugins.ezbounty.config;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Typed wrapper around the plugin's {@code config.yml}.
@@ -15,9 +16,14 @@ import java.util.List;
  */
 public class BountyConfig {
 
-    private final FileConfiguration config;
+    private final Supplier<FileConfiguration> config;
 
     public BountyConfig(FileConfiguration config) {
+        this(() -> config);
+    }
+
+    /** @param config supplier re-read on every call, so {@code /bounty reload} takes effect */
+    public BountyConfig(Supplier<FileConfiguration> config) {
         this.config = config;
     }
 
@@ -25,68 +31,93 @@ public class BountyConfig {
 
     /** Hours until a bounty expires automatically; {@code 0} = never. */
     public long getExpiryHours() {
-        return config.getLong("bounty.expiry-hours", 0L);
+        return config.get().getLong("bounty.expiry-hours", 0L);
     }
 
     // ── Amount limits ─────────────────────────────────────────────────────────
 
     /** Minimum amount to create a new bounty. */
     public double getMinAmount() {
-        return config.getDouble("bounty.min-amount", 100.0);
+        return config.get().getDouble("bounty.min-amount", 100.0);
     }
 
     /** Maximum amount per single create/add action; {@code -1} = unlimited. */
     public double getMaxAmount() {
-        return config.getDouble("bounty.max-amount", -1);
+        return config.get().getDouble("bounty.max-amount", -1);
     }
 
     /** Minimum amount when adding to an existing bounty. */
     public double getMinAddAmount() {
-        return config.getDouble("bounty.min-add-amount", 50.0);
+        return config.get().getDouble("bounty.min-add-amount", 50.0);
     }
 
     /** Maximum cumulative bounty total on a single target; {@code -1} = unlimited. */
     public double getMaxTotalPerPlayer() {
-        return config.getDouble("bounty.max-total-per-player", -1);
+        return config.get().getDouble("bounty.max-total-per-player", -1);
     }
 
     // ── Cooldown ──────────────────────────────────────────────────────────────
 
     /** Seconds a player must wait between bounty creations; {@code 0} = no cooldown. */
     public int getCreateCooldown() {
-        return config.getInt("bounty.create-cooldown", 60);
+        return config.get().getInt("bounty.create-cooldown", 60);
     }
 
     // ── Limits ────────────────────────────────────────────────────────────────
 
     /** Maximum distinct active bounties a single player may have placed; {@code 0} = unlimited. */
     public int getPerPlayerLimit() {
-        return config.getInt("bounty.per-player-limit", 0);
+        return config.get().getInt("bounty.per-player-limit", 0);
     }
 
     // ── Behaviour toggles ─────────────────────────────────────────────────────
 
     /** Whether a player may place a bounty on themselves. */
     public boolean allowSelfBounty() {
-        return config.getBoolean("bounty.allow-self-bounty", false);
+        return config.get().getBoolean("bounty.allow-self-bounty", false);
     }
 
     /** Whether to broadcast a server-wide message when a bounty is created. */
     public boolean announceCreate() {
-        return config.getBoolean("bounty.announce-create", true);
+        return config.get().getBoolean("bounty.announce-create", true);
     }
 
     // ── Economy ───────────────────────────────────────────────────────────────
 
-    /** Percentage fee deducted from a contribution when it is withdrawn; {@code 0} = no fee. */
+    /** Percentage fee deducted from a contribution when it is withdrawn, from 0 to 100. */
     public double getWithdrawFeePercent() {
-        return config.getDouble("bounty.withdraw-fee", 0);
+        return percent("bounty.withdraw-fee-percentage");
+    }
+
+    /** Percentage of a claimed bounty that is not paid to the killer, from 0 to 100. */
+    public double getTaxPercent() {
+        return percent("bounty.tax-percentage");
+    }
+
+    private double percent(String path) {
+        double value = config.get().getDouble(path, 0.0);
+        return Double.isFinite(value) ? Math.max(0.0, Math.min(100.0, value)) : 0.0;
+    }
+
+    /** Seconds a player must wait between additions to bounties; {@code 0} = no cooldown. */
+    public int getAddCooldown() {
+        return config.get().getInt("bounty.add-cooldown", 30);
+    }
+
+    /** Seconds a player must wait between withdrawals; {@code 0} = no cooldown. */
+    public int getWithdrawCooldown() {
+        return config.get().getInt("bounty.withdraw-cooldown", 30);
+    }
+
+    /** Whether bounties on banned players are refunded. */
+    public boolean refundOnBan() {
+        return config.get().getBoolean("bounty.refund-on-ban", true);
     }
 
     // ── World restrictions ────────────────────────────────────────────────────
 
     /** Worlds in which bounty placement and claiming are disabled. */
     public List<String> getBlacklistedWorlds() {
-        return config.getStringList("bounty.blacklisted-worlds");
+        return config.get().getStringList("bounty.blacklisted-worlds");
     }
 }

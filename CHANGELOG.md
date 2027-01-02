@@ -6,14 +6,40 @@
 
 - Short money amounts: show 3000 as `$3k` and 6000000 as `$6m` in menus, messages and placeholders. Off by default (`currency.compact.enabled`).
 
+### Security
+
+- `NaN` and `Infinity` are no longer accepted as amounts.
+- A failed economy withdrawal no longer creates a bounty, and a failed deposit keeps the money on the bounty.
+- On Folia, a withdrawal, claim or refund running at the same moment could pay the same money twice.
+- `/bounty add` and the create menu now apply the same rules as `/bounty create` (self bounty, exempt target, blacklisted world, per-player limit, maximum amount).
+- `/bounty add` and `/bounty withdraw` have cooldowns, so they cannot be used to flood chat.
+- Commands and placeholders no longer ask Mojang about unknown names, which could stall the server.
+- MySQL connections use TLS when the server offers it.
+
 ### Fixes
 
+- **SQLite and MySQL storage saved nothing**, so bounties were lost on restart.
+- **YAML storage dropped expiry times** on auto-save, so bounties never expired after a restart.
+- A storage file or database that cannot be read now stops the plugin instead of being overwritten.
+- Removed bounties could reappear after a restart, and `bounties.yml` is now written safely.
+- `storage.mysql.table-prefix` is now used.
+- Bans issued while the target is offline are refunded, and enabling expiry no longer needs a restart.
+- Menus: bounties stayed unclickable after sorting or changing page, and payout history hid entries and paged with the wrong player's total.
+- `/bounty reload` and `/bounty setamount` work from the console.
+- A player can no longer claim the bounty on themselves.
+- `tax-percentage` and `withdraw-fee-percentage` are limited to 0 to 100.
 - `/bounty reload` now applies changes to the `currency` settings.
 - A `.` thousands separator with a `,` decimal separator now works.
 - Amounts below 1 show a leading zero (`$0.50` instead of `$.50`).
 
 ### Upgrade notes
 
+- **SQLite and MySQL users:** nothing from earlier versions was stored, so there is nothing to carry over. Before restarting onto this version, have players use `/bounty withdraw`, or note `/bounty list` and refund by hand.
+- **YAML users:** bounties saved by earlier versions have lost their expiry time and will not expire. Withdraw or remove them if that matters.
+- New settings `bounty.add-cooldown` and `bounty.withdraw-cooldown` default to 30 seconds. Set them to `0` to turn them off.
+- `storage.mysql` has new `ssl-mode` and `allow-public-key-retrieval` settings. Existing configs keep logging in as before.
+- Typed amounts are rounded down to `currency.decimal-places`.
+- The unused `performance.async-save` and `debug` settings were removed.
 - To use short amounts, add a `compact` section under `currency` in your existing `config.yml` (see the [configuration docs](https://github.com/ez-plugins/EzBounty/blob/main/docs/topics/configuration.md#short-amounts)) and set `enabled: true`.
 
 ## 2.1.1

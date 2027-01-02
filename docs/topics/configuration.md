@@ -30,6 +30,8 @@ storage:
 
 See [Storage](storage.md) for backend-specific configuration.
 
+Typed amounts are rounded down to `currency.decimal-places`.
+
 ---
 
 ## Bounty
@@ -41,15 +43,17 @@ See [Storage](storage.md) for backend-specific configuration.
 | `bounty.max-total-per-player` | `5000000.0` | Max cumulative bounty on one player (`-1` = unlimited) |
 | `bounty.allow-self-bounty` | `false` | Allow players to place bounties on themselves |
 | `bounty.create-cooldown` | `60` | Seconds between a player's bounty creations (`0` = disabled) |
+| `bounty.add-cooldown` | `30` | Seconds between a player's additions with `/bounty add` (`0` = disabled) |
+| `bounty.withdraw-cooldown` | `30` | Seconds between a player's withdrawals (`0` = disabled) |
 | `bounty.tax-percentage` | `0.0` | Tax (0 to 100) deducted from the reward on collection |
 | `bounty.announce-create` | `true` | Broadcast bounty creation server-wide |
 | `bounty.announce-collect` | `true` | Broadcast bounty collection server-wide |
-| `bounty.refund-on-ban` | `true` | Refund contributors if the target is banned |
+| `bounty.refund-on-ban` | `true` | Refund contributors if the target is on the server's ban list, checked on kick and every minute |
 | `bounty.min-add-amount` | `50.0` | Minimum contribution when adding to an existing bounty |
 | `bounty.expiry-hours` | `0` | Hours until a bounty auto-expires and is refunded (`0` = never) |
 | `bounty.blacklisted-worlds` | `[]` | Worlds where bounties cannot be placed or claimed |
 | `bounty.withdraw-fee-percentage` | `0.0` | Fee deducted when a contributor withdraws their stake |
-| `bounty.per-player-limit` | `0` | Max simultaneous bounties a player may create (`0` = unlimited) |
+| `bounty.per-player-limit` | `0` | Max bounties a player may have money on at once (`0` = unlimited) |
 
 ---
 

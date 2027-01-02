@@ -24,6 +24,18 @@ jobs:
           - { profile: "paper-1.21", java: 25, args: "" }
           # Minecraft 26.x requires Java 25
           - { profile: "paper-26.4", java: 25, args: "-Ppaper-26.4" }
+    services:
+      # For the MySQL round-trip test
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ezbounty-ci
+          MYSQL_DATABASE: ezbounty_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pezbounty-ci"
+          --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
       - uses: actions/checkout@v7
 
@@ -47,6 +59,9 @@ jobs:
           (cd "$RUNNER_TEMP/MockBukkit" && ./gradlew --no-daemon -x test publishToMavenLocal)
 
       - name: Verify (checkstyle, tests, package)
+        env:
+          EZBOUNTY_MYSQL_HOST: 127.0.0.1
+          EZBOUNTY_MYSQL_PASSWORD: ezbounty-ci
         run: mvn -B -ntp ${{ matrix.args }} verify
 
       - name: Upload test reports on failure

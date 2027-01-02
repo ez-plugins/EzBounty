@@ -24,9 +24,9 @@ import org.bukkit.inventory.InventoryHolder;
 import java.util.ArrayList;
 import java.util.Set;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.ChatColor;
 
 /**
@@ -34,7 +34,7 @@ import org.bukkit.ChatColor;
  */
 public abstract class BaseGUI implements Listener, InventoryHolder {
     protected final Plugin plugin;
-    protected final Map<UUID, Inventory> openInventories = new HashMap<>();
+    protected final Map<UUID, Inventory> openInventories = new ConcurrentHashMap<>();
     // Note: inventories created by this BaseGUI will use the GUI instance as their InventoryHolder.
     
     public BaseGUI(Plugin plugin) {
@@ -59,29 +59,11 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
         }
         
         Player player = (Player) event.getWhoClicked();
-        Inventory tracked = openInventories.get(player.getUniqueId());
 
-        // Determine if this click belongs to this GUI by checking InventoryHolder.
+        // Determine if this click belongs to this GUI by checking the InventoryHolder. The view
+        // stays the same while one GUI opens another, so only the GUI that was clicked reacts.
         Inventory top = event.getView().getTopInventory();
-        Inventory clickedInv = event.getClickedInventory();
-
-        boolean isGuiClick = false;
-
-        if (top != null && top.getHolder() == this) {
-            isGuiClick = true;
-            tracked = top;
-        } else if (clickedInv != null && clickedInv.getHolder() == this) {
-            isGuiClick = true;
-            tracked = clickedInv;
-        } else if (tracked != null) {
-            int raw = event.getRawSlot();
-            if (raw >= 0 && raw < tracked.getSize()) {
-                isGuiClick = true;
-            }
-        }
-
-        if (!isGuiClick) return;
-        // Use reference equality checks (==) against tracked inventories and their sizes.
+        if (top == null || top.getHolder() != this) return;
 
         // Cancel all GUI interactions to prevent item pickup/movement
         event.setCancelled(true);
@@ -131,9 +113,8 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
             return;
         }
 
-        Player player = (Player) event.getWhoClicked();
-        Inventory inventory = openInventories.get(player.getUniqueId());
-        if (inventory == null) return;
+        Inventory inventory = event.getView().getTopInventory();
+        if (inventory == null || inventory.getHolder() != this) return;
 
         // If any dragged raw slot falls inside the GUI inventory, cancel the drag
         Set<Integer> rawSlots = event.getRawSlots();
@@ -161,8 +142,9 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
         }
         
         Player player = (Player) event.getPlayer();
-        // remove mapping for this player
-        unregisterOpenInventory(player.getUniqueId());
+        if (isCurrentInventory(player, event.getInventory())) {
+            unregisterOpenInventory(player.getUniqueId());
+        }
     }
     
     /**
@@ -203,6 +185,14 @@ public abstract class BaseGUI implements Listener, InventoryHolder {
         // is kept for compatibility but does not become the inventory holder.
         String safeTitle = title == null ? "" : ChatColor.translateAlternateColorCodes('&', title);
         return Bukkit.createInventory(this, size, safeTitle);
+    }
+
+    /**
+     * Whether {@code closed} is the menu this GUI last opened for the player. Opening a new page
+     * closes the old inventory after the new one is registered, and must not drop its state.
+     */
+    protected boolean isCurrentInventory(Player player, Inventory closed) {
+        return closed.equals(openInventories.get(player.getUniqueId()));
     }
 
     /**

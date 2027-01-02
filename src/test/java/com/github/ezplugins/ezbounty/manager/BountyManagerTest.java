@@ -194,7 +194,7 @@ public class BountyManagerTest {
     // ── Expiry ────────────────────────────────────────────────────────────────
 
     @Test
-    public void testProcessExpiredBountiesRemovesExpiredAndReturnsContributors() {
+    public void testGetExpiredBountiesReturnsContributorsToRefund() {
         // Pre-seed the storage with an already-expired bounty so the manager loads it on init
         Bounty expiredBounty = new Bounty(
             playerB,
@@ -214,19 +214,20 @@ public class BountyManagerTest {
 
         assertTrue(freshManager.hasBounty(playerB));
 
-        List<Bounty> expired = freshManager.processExpiredBounties();
+        List<Bounty> expired = freshManager.getExpiredBounties();
 
         assertEquals(1, expired.size());
         assertEquals(playerB, expired.get(0).getTargetUuid());
         assertEquals(100.0, expired.get(0).getContribution(playerA), 0.001);
-        assertFalse(freshManager.hasBounty(playerB));
+        // Stays until its contributors have been refunded
+        assertTrue(freshManager.hasBounty(playerB));
     }
 
     @Test
-    public void testProcessExpiredBountiesLeavesActiveBountiesIntact() {
+    public void testGetExpiredBountiesLeavesActiveBountiesOut() {
         manager.createOrAddBounty(playerB, playerA, 100.0).join(); // no expiry (expiryTime = 0)
 
-        List<Bounty> expired = manager.processExpiredBounties();
+        List<Bounty> expired = manager.getExpiredBounties();
 
         assertTrue(expired.isEmpty());
         assertTrue(manager.hasBounty(playerB));
@@ -301,6 +302,13 @@ public class BountyManagerTest {
         @Override
         public CompletableFuture<Void> savePayoutHistory(Map<UUID, List<PayoutRecord>> h) {
             this.history = new HashMap<>(h);
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public CompletableFuture<Void> addPayout(UUID player, PayoutRecord record, double newTotal) {
+            paidOuts.put(player, newTotal);
+            history.computeIfAbsent(player, k -> new ArrayList<>()).add(record);
             return CompletableFuture.completedFuture(null);
         }
 

@@ -86,4 +86,6 @@ api.getBounty(player.getUniqueId()).ifPresent(bounty -> {
 });
 ```
 
+Treat a returned `Bounty` as read-only: changing it moves no money and is not saved until the next auto-save.
+
 EzBounty does not currently fire custom Bukkit events.

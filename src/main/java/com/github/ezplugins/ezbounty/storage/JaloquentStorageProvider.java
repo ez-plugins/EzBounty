@@ -1,15 +1,8 @@
 package com.github.ezplugins.ezbounty.storage;
 
-import com.github.ezframework.jaloquent.config.DatabaseSettings;
-import com.github.ezframework.jaloquent.config.JaloquentConfig;
-import com.github.ezframework.jaloquent.exception.MigrationException;
 import com.github.ezframework.jaloquent.migration.Migration;
 import com.github.ezframework.jaloquent.migration.MigrationRunner;
-import com.github.ezframework.jaloquent.model.Model;
-import com.github.ezframework.jaloquent.model.ModelFactory;
-import com.github.ezframework.jaloquent.model.ModelRepository;
 import com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore;
-import com.github.ezframework.javaquerybuilder.query.builder.QueryBuilder;
 import com.github.ezframework.javaquerybuilder.query.sql.SqlDialect;
 import com.github.ezplugins.ezbounty.model.Bounty;
 import com.github.ezplugins.ezbounty.model.PayoutRecord;
@@ -18,11 +11,6 @@ import com.github.ezplugins.ezbounty.storage.migration.M002CreateContributorsTab
 import com.github.ezplugins.ezbounty.storage.migration.M003CreatePayoutsTable;
 import com.github.ezplugins.ezbounty.storage.migration.M004CreatePayoutHistoryTable;
 import com.github.ezplugins.ezbounty.storage.migration.M005CreatePlayerStatsTable;
-import com.github.ezplugins.ezbounty.storage.model.BountyModel;
-import com.github.ezplugins.ezbounty.storage.model.ContributorModel;
-import com.github.ezplugins.ezbounty.storage.model.PayoutHistoryModel;
-import com.github.ezplugins.ezbounty.storage.model.PayoutModel;
-import com.github.ezplugins.ezbounty.storage.model.PlayerStatsModel;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.bukkit.configuration.ConfigurationSection;
@@ -32,27 +20,25 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
+import java.util.regex.Pattern;
 
 /**
- * Jaloquent-backed {@link StorageProvider} supporting MySQL and SQLite.
- *
- * <h2>MySQL</h2>
- * Uses a HikariCP connection pool wrapped in {@link DataSourceJdbcStore}.
- *
- * <h2>SQLite</h2>
- * Uses a {@link DataSourceJdbcStore} backed by a {@code DriverManagerDataSource} (single connection,
- * no pool required).
- *
- * <p>Schema migrations run automatically on {@link #init()}.</p>
+ * SQL {@link StorageProvider} supporting MySQL and SQLite, on Jaloquent's JDBC store and
+ * migrations. Every change that spans several statements runs in one transaction.
  */
-public class JaloquentStorageProvider implements StorageProvider {
+public class JaloquentStorageProvider extends SerialStorageProvider {
 
-    // ── fields ───────────────────────────────────────────────────────────────
+    private static final Pattern PREFIX_PATTERN = Pattern.compile("[A-Za-z0-9_]{0,40}");
+    private static final Set<String> SSL_MODES =
+        Set.of("DISABLED", "PREFERRED", "REQUIRED", "VERIFY_CA", "VERIFY_IDENTITY");
+    private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1", "::1", "[::1]");
 
     private final Plugin plugin;
     private final ConfigurationSection config;
@@ -61,57 +47,53 @@ public class JaloquentStorageProvider implements StorageProvider {
     private HikariDataSource hikariDataSource;
     private DataSourceJdbcStore store;
 
-    private ModelRepository<BountyModel> bountyRepo;
-    private ModelRepository<ContributorModel> contributorRepo;
-    private ModelRepository<PayoutModel> payoutRepo;
-    private ModelRepository<PayoutHistoryModel> payoutHistoryRepo;
-    private ModelRepository<PlayerStatsModel> playerStatsRepo;
-
-    // ── constructor ───────────────────────────────────────────────────────────
+    private String bounties;
+    private String contributors;
+    private String payouts;
+    private String payoutHistory;
+    private String playerStats;
 
     /**
      * @param plugin  owning plugin (used for logger and data-folder resolution)
-     * @param config  {@code storage.mysql} or {@code storage.sqlite} config section
-     * @param isMysql {@code true} → MySQL, {@code false} → SQLite
+     * @param config  {@code storage.mysql} config section, or {@code null} for SQLite
+     * @param isMysql {@code true} for MySQL, {@code false} for SQLite
      */
     public JaloquentStorageProvider(Plugin plugin, ConfigurationSection config, boolean isMysql) {
+        super(plugin.getLogger());
         this.plugin = plugin;
         this.config = config;
         this.isMysql = isMysql;
     }
 
-    // ── StorageProvider ───────────────────────────────────────────────────────
-
     @Override
     public boolean init() {
         try {
+            String prefix = isMysql ? config.getString("table-prefix", "ezbounty_") : "ezbounty_";
+            if (!PREFIX_PATTERN.matcher(prefix).matches()) {
+                throw new IllegalArgumentException(
+                    "storage.mysql.table-prefix may only contain letters, digits and underscores");
+            }
+            bounties = prefix + "bounties";
+            contributors = prefix + "contributors";
+            payouts = prefix + "payouts";
+            payoutHistory = prefix + "payout_history";
+            playerStats = prefix + "player_stats";
+
             store = isMysql ? buildMysqlStore() : buildSqliteStore();
+            runMigrations(isMysql ? SqlDialect.MYSQL : SqlDialect.SQLITE, prefix);
+            verifySchema();
 
-            SqlDialect dialect = isMysql ? SqlDialect.MYSQL : SqlDialect.SQLITE;
-            runMigrations(dialect);
-
-            bountyRepo = buildRepo("ezbounty_bounties",
-                (id, data) -> { BountyModel m = new BountyModel(id); m.fromMap(data); return m; });
-            contributorRepo = buildRepo("ezbounty_contributors",
-                (id, data) -> { ContributorModel m = new ContributorModel(id); m.fromMap(data); return m; });
-            payoutRepo = buildRepo("ezbounty_payouts",
-                (id, data) -> { PayoutModel m = new PayoutModel(id); m.fromMap(data); return m; });
-            payoutHistoryRepo = buildRepo("ezbounty_payout_history",
-                (id, data) -> { PayoutHistoryModel m = new PayoutHistoryModel(id); m.fromMap(data); return m; });
-            playerStatsRepo = buildRepo("ezbounty_player_stats",
-                (id, data) -> { PlayerStatsModel m = new PlayerStatsModel(id); m.fromMap(data); return m; });
-
-            plugin.getLogger().info("Jaloquent storage initialised ("
-                + (isMysql ? "MySQL" : "SQLite") + ").");
+            plugin.getLogger().info("Jaloquent storage initialised (" + (isMysql ? "MySQL" : "SQLite") + ").");
             return true;
         } catch (Exception e) {
             plugin.getLogger().log(Level.SEVERE, "Failed to initialise Jaloquent storage", e);
+            release();
             return false;
         }
     }
 
     @Override
-    public void close() {
+    void release() {
         if (hikariDataSource != null && !hikariDataSource.isClosed()) {
             hikariDataSource.close();
         }
@@ -120,303 +102,281 @@ public class JaloquentStorageProvider implements StorageProvider {
     // ── bounties ──────────────────────────────────────────────────────────────
 
     @Override
-    public CompletableFuture<Collection<Bounty>> loadBounties() {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                List<BountyModel> bountyModels = bountyRepo.query(new QueryBuilder().build());
-                List<ContributorModel> allContribs = contributorRepo.query(new QueryBuilder().build());
-
-                Map<String, Map<UUID, Double>> contribMap = new HashMap<>();
-                for (ContributorModel cm : allContribs) {
-                    contribMap
-                        .computeIfAbsent(cm.getTargetUuid(), k -> new HashMap<>())
-                        .put(UUID.fromString(cm.getContributorUuid()), cm.getAmount());
-                }
-
-                List<Bounty> result = new ArrayList<>();
-                for (BountyModel bm : bountyModels) {
-                    Map<UUID, Double> contributors = contribMap.getOrDefault(bm.getId(), new HashMap<>());
-                    result.add(new Bounty(
-                        UUID.fromString(bm.getId()),
-                        contributors,
-                        bm.getCreatedTime(),
-                        bm.getExpiryTime()
-                    ));
-                }
-                return result;
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to load bounties", e);
-                return List.of();
+    Collection<Bounty> doLoadBounties() throws Exception {
+        Map<String, Map<UUID, Double>> stakes = new HashMap<>();
+        for (Map<String, Object> row : select("target_uuid, contributor_uuid, amount", contributors)) {
+            double amount = number(row, "amount").doubleValue();
+            if (Double.isFinite(amount) && amount >= 0) {
+                stakes.computeIfAbsent(text(row, "target_uuid"), key -> new HashMap<>())
+                    .put(UUID.fromString(text(row, "contributor_uuid")), amount);
             }
+        }
+
+        List<Bounty> result = new ArrayList<>();
+        for (Map<String, Object> row : select("id, created_time, expiry_time", bounties)) {
+            Map<UUID, Double> contributions = stakes.get(text(row, "id"));
+            if (contributions != null) {
+                result.add(new Bounty(UUID.fromString(text(row, "id")), contributions,
+                    number(row, "created_time").longValue(), number(row, "expiry_time").longValue()));
+            }
+        }
+        return result;
+    }
+
+    @Override
+    void doSaveBounty(Bounty bounty) throws Exception {
+        inTransaction(() -> {
+            deleteBounty(bounty.getTargetUuid().toString());
+            insertBounty(bounty);
         });
     }
 
     @Override
-    public CompletableFuture<Void> saveBounty(Bounty bounty) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                String targetId = bounty.getTargetUuid().toString();
+    void doRemoveBounty(UUID targetUuid) throws Exception {
+        inTransaction(() -> deleteBounty(targetUuid.toString()));
+    }
 
-                // Upsert bounty row
-                BountyModel bm = bountyRepo.find(targetId)
-                    .orElse(new BountyModel(targetId));
-                bm.setCreatedTime(bounty.getCreatedTime());
-                bm.setExpiryTime(bounty.getExpiryTime());
-                bm.save(bountyRepo);
-
-                // Replace contributor rows for this target
-                deleteContributorsFor(targetId);
-                for (Map.Entry<UUID, Double> e : bounty.getContributors().entrySet()) {
-                    ContributorModel cm = new ContributorModel(UUID.randomUUID().toString());
-                    cm.setTargetUuid(targetId);
-                    cm.setContributorUuid(e.getKey().toString());
-                    cm.setAmount(e.getValue());
-                    cm.save(contributorRepo);
-                }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to save bounty " + bounty.getTargetUuid(), e);
+    @Override
+    void doSaveAll(Collection<Bounty> all) throws Exception {
+        inTransaction(() -> {
+            update("DELETE FROM " + contributors);
+            update("DELETE FROM " + bounties);
+            for (Bounty bounty : all) {
+                insertBounty(bounty);
             }
         });
     }
 
-    @Override
-    public CompletableFuture<Void> removeBounty(UUID targetUuid) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                String targetId = targetUuid.toString();
-                deleteContributorsFor(targetId);
-                bountyRepo.delete(targetId);
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to remove bounty " + targetUuid, e);
-            }
-        });
+    private void deleteBounty(String targetId) throws Exception {
+        update("DELETE FROM " + contributors + " WHERE target_uuid = ?", targetId);
+        update("DELETE FROM " + bounties + " WHERE id = ?", targetId);
     }
 
-    @Override
-    public CompletableFuture<Void> saveAll(Collection<Bounty> bounties) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                // Truncate then reinsert (idiomatic save-all)
-                for (ContributorModel cm : contributorRepo.query(new QueryBuilder().build())) cm.delete(contributorRepo);
-                for (BountyModel bm : bountyRepo.query(new QueryBuilder().build())) bm.delete(bountyRepo);
-
-                for (Bounty bounty : bounties) {
-                    String targetId = bounty.getTargetUuid().toString();
-                    BountyModel bm = new BountyModel(targetId);
-                    bm.setCreatedTime(bounty.getCreatedTime());
-                    bm.setExpiryTime(bounty.getExpiryTime());
-                    bm.save(bountyRepo);
-
-                    for (Map.Entry<UUID, Double> e : bounty.getContributors().entrySet()) {
-                        ContributorModel cm = new ContributorModel(UUID.randomUUID().toString());
-                        cm.setTargetUuid(targetId);
-                        cm.setContributorUuid(e.getKey().toString());
-                        cm.setAmount(e.getValue());
-                        cm.save(contributorRepo);
-                    }
-                }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to save all bounties", e);
-            }
-        });
+    private void insertBounty(Bounty bounty) throws Exception {
+        String targetId = bounty.getTargetUuid().toString();
+        update("INSERT INTO " + bounties + " (id, created_time, expiry_time) VALUES (?, ?, ?)",
+            targetId, bounty.getCreatedTime(), bounty.getExpiryTime());
+        for (Map.Entry<UUID, Double> entry : bounty.getContributors().entrySet()) {
+            update("INSERT INTO " + contributors + " (id, target_uuid, contributor_uuid, amount) VALUES (?, ?, ?, ?)",
+                UUID.randomUUID().toString(), targetId, entry.getKey().toString(), entry.getValue());
+        }
     }
 
     // ── payouts ───────────────────────────────────────────────────────────────
 
     @Override
-    public CompletableFuture<Map<UUID, Double>> loadPaidOuts() {
-        return CompletableFuture.supplyAsync(() -> {
-            Map<UUID, Double> result = new HashMap<>();
-            try {
-                for (PayoutModel pm : payoutRepo.query(new QueryBuilder().build())) {
-                    result.put(UUID.fromString(pm.getId()), pm.getTotal());
-                }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to load payouts", e);
+    Map<UUID, Double> doLoadPaidOuts() throws Exception {
+        Map<UUID, Double> result = new HashMap<>();
+        for (Map<String, Object> row : select("id, total", payouts)) {
+            result.put(UUID.fromString(text(row, "id")), number(row, "total").doubleValue());
+        }
+        return result;
+    }
+
+    @Override
+    void doSavePaidOuts(Map<UUID, Double> paidOuts) throws Exception {
+        inTransaction(() -> {
+            update("DELETE FROM " + payouts);
+            for (Map.Entry<UUID, Double> entry : paidOuts.entrySet()) {
+                insertTotal(entry.getKey(), entry.getValue());
             }
-            return result;
         });
     }
 
     @Override
-    public CompletableFuture<Void> savePaidOuts(Map<UUID, Double> paidOuts) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                for (PayoutModel pm : payoutRepo.query(new QueryBuilder().build())) pm.delete(payoutRepo);
-                for (Map.Entry<UUID, Double> e : paidOuts.entrySet()) {
-                    PayoutModel pm = new PayoutModel(e.getKey().toString());
-                    pm.setTotal(e.getValue());
-                    pm.save(payoutRepo);
+    Map<UUID, List<PayoutRecord>> doLoadPayoutHistory() throws Exception {
+        Map<UUID, List<PayoutRecord>> result = new LinkedHashMap<>();
+        for (Map<String, Object> row : store.query(
+                "SELECT player_uuid, target_uuid, amount, time FROM " + payoutHistory + " ORDER BY time",
+                List.of())) {
+            result.computeIfAbsent(UUID.fromString(text(row, "player_uuid")), key -> new ArrayList<>())
+                .add(new PayoutRecord(UUID.fromString(text(row, "target_uuid")),
+                    number(row, "amount").doubleValue(), number(row, "time").longValue()));
+        }
+        return result;
+    }
+
+    @Override
+    void doSavePayoutHistory(Map<UUID, List<PayoutRecord>> history) throws Exception {
+        inTransaction(() -> {
+            update("DELETE FROM " + payoutHistory);
+            for (Map.Entry<UUID, List<PayoutRecord>> entry : history.entrySet()) {
+                for (PayoutRecord record : entry.getValue()) {
+                    insertRecord(entry.getKey(), record);
                 }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to save payouts", e);
             }
         });
     }
 
-    // ── payout history ────────────────────────────────────────────────────────
-
     @Override
-    public CompletableFuture<Map<UUID, List<PayoutRecord>>> loadPayoutHistory() {
-        return CompletableFuture.supplyAsync(() -> {
-            Map<UUID, List<PayoutRecord>> result = new HashMap<>();
-            try {
-                for (PayoutHistoryModel hm : payoutHistoryRepo.query(new QueryBuilder().build())) {
-                    UUID player = UUID.fromString(hm.getPlayerUuid());
-                    UUID target = UUID.fromString(hm.getTargetUuid());
-                    result.computeIfAbsent(player, k -> new ArrayList<>())
-                          .add(new PayoutRecord(target, hm.getAmount(), hm.getTime()));
-                }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to load payout history", e);
-            }
-            return result;
+    void doAddPayout(UUID player, PayoutRecord record, double newTotal) throws Exception {
+        inTransaction(() -> {
+            update("DELETE FROM " + payouts + " WHERE id = ?", player.toString());
+            insertTotal(player, newTotal);
+            insertRecord(player, record);
         });
     }
 
-    @Override
-    public CompletableFuture<Void> savePayoutHistory(Map<UUID, List<PayoutRecord>> history) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                for (PayoutHistoryModel hm : payoutHistoryRepo.query(new QueryBuilder().build())) hm.delete(payoutHistoryRepo);
-                for (Map.Entry<UUID, List<PayoutRecord>> e : history.entrySet()) {
-                    for (PayoutRecord r : e.getValue()) {
-                        PayoutHistoryModel hm = new PayoutHistoryModel(UUID.randomUUID().toString());
-                        hm.setPlayerUuid(e.getKey().toString());
-                        hm.setTargetUuid(r.getTargetUuid().toString());
-                        hm.setAmount(r.getAmount());
-                        hm.setTime(r.getTime());
-                        hm.save(payoutHistoryRepo);
-                    }
-                }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to save payout history", e);
-            }
-        });
+    private void insertTotal(UUID player, double total) throws Exception {
+        update("INSERT INTO " + payouts + " (id, total) VALUES (?, ?)", player.toString(), total);
+    }
+
+    private void insertRecord(UUID player, PayoutRecord record) throws Exception {
+        update("INSERT INTO " + payoutHistory + " (id, player_uuid, target_uuid, amount, time) VALUES (?, ?, ?, ?, ?)",
+            UUID.randomUUID().toString(), player.toString(), record.getTargetUuid().toString(),
+            record.getAmount(), record.getTime());
     }
 
     // ── player stats ──────────────────────────────────────────────────────────
 
     @Override
-    public CompletableFuture<Map<UUID, long[]>> loadPlayerStats() {
-        return CompletableFuture.supplyAsync(() -> {
-            Map<UUID, long[]> result = new HashMap<>();
-            try {
-                for (PlayerStatsModel sm : playerStatsRepo.query(new QueryBuilder().build())) {
-                    result.put(UUID.fromString(sm.getId()),
-                        new long[]{sm.getBountiesPlaced(), sm.getTotalSpentBits()});
-                }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to load player stats", e);
-            }
-            return result;
-        });
+    Map<UUID, long[]> doLoadPlayerStats() throws Exception {
+        Map<UUID, long[]> result = new HashMap<>();
+        for (Map<String, Object> row : select("id, bounties_placed, total_spent_bits", playerStats)) {
+            result.put(UUID.fromString(text(row, "id")), new long[]{
+                number(row, "bounties_placed").longValue(), number(row, "total_spent_bits").longValue()});
+        }
+        return result;
     }
 
     @Override
-    public CompletableFuture<Void> savePlayerStats(Map<UUID, long[]> stats) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                for (PlayerStatsModel sm : playerStatsRepo.query(new QueryBuilder().build())) sm.delete(playerStatsRepo);
-                for (Map.Entry<UUID, long[]> e : stats.entrySet()) {
-                    PlayerStatsModel sm = new PlayerStatsModel(e.getKey().toString());
-                    sm.setBountiesPlaced(e.getValue()[0]);
-                    sm.setTotalSpentBits(e.getValue()[1]);
-                    sm.save(playerStatsRepo);
-                }
-            } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to save player stats", e);
+    void doSavePlayerStats(Map<UUID, long[]> stats) throws Exception {
+        inTransaction(() -> {
+            update("DELETE FROM " + playerStats);
+            for (Map.Entry<UUID, long[]> entry : stats.entrySet()) {
+                update("INSERT INTO " + playerStats + " (id, bounties_placed, total_spent_bits) VALUES (?, ?, ?)",
+                    entry.getKey().toString(), entry.getValue()[0], entry.getValue()[1]);
             }
         });
     }
 
-    // ── helpers ───────────────────────────────────────────────────────────────
+    // ── SQL helpers ───────────────────────────────────────────────────────────
 
-    /** Build a HikariCP-backed {@link DataSourceJdbcStore} for MySQL. */
+    private List<Map<String, Object>> select(String columns, String table) throws Exception {
+        return store.query("SELECT " + columns + " FROM " + table, List.of());
+    }
+
+    private void update(String sql, Object... parameters) throws Exception {
+        store.executeUpdate(sql, List.of(parameters));
+    }
+
+    private void inTransaction(Write action) throws Exception {
+        store.beginTransaction();
+        try {
+            action.run();
+            store.commitTransaction();
+        } catch (Exception e) {
+            try {
+                store.rollbackTransaction();
+            } catch (Exception rollbackFailure) {
+                e.addSuppressed(rollbackFailure);
+            }
+            throw e;
+        }
+    }
+
+    private static String text(Map<String, Object> row, String column) {
+        Object value = row.get(column);
+        if (value == null) {
+            throw new IllegalStateException("Missing value in column " + column);
+        }
+        return value.toString();
+    }
+
+    /** Drivers differ in the number type they return: SQLite gives small values as {@code Integer}. */
+    private static Number number(Map<String, Object> row, String column) {
+        if (row.get(column) instanceof Number number) {
+            return number;
+        }
+        throw new IllegalStateException("Missing number in column " + column);
+    }
+
+    // ── setup ─────────────────────────────────────────────────────────────────
+
     private DataSourceJdbcStore buildMysqlStore() {
         String host     = config.getString("host", "localhost");
         int    port     = config.getInt("port", 3306);
         String database = config.getString("database", "minecraft");
-        String username = config.getString("username", "root");
-        String password = config.getString("password", "");
+        String sslMode  = config.getString("ssl-mode", "PREFERRED").toUpperCase(Locale.ROOT);
+        // Defaults to true so that existing servers keep connecting; new config files turn it off.
+        boolean keyRetrieval = config.getBoolean("allow-public-key-retrieval", true);
+
+        if (!SSL_MODES.contains(sslMode)) {
+            throw new IllegalArgumentException("storage.mysql.ssl-mode must be one of " + SSL_MODES);
+        }
+        boolean verified = sslMode.startsWith("VERIFY_");
+        if (!LOCAL_HOSTS.contains(host.toLowerCase(Locale.ROOT)) && !verified
+                && (keyRetrieval || !sslMode.equals("REQUIRED"))) {
+            plugin.getLogger().warning("The MySQL server is not on this machine and the connection can be "
+                + "intercepted. Set storage.mysql.ssl-mode to VERIFY_IDENTITY, or at least REQUIRED with "
+                + "allow-public-key-retrieval: false.");
+        }
 
         ConfigurationSection pool = config.getConfigurationSection("pool");
-        int  maxPoolSize       = pool != null ? pool.getInt("maximum-pool-size", 10)        : 10;
-        int  minIdle           = pool != null ? pool.getInt("minimum-idle", 2)              : 2;
-        long connectionTimeout = pool != null ? pool.getLong("connection-timeout", 30_000)  : 30_000L;
-        long idleTimeout       = pool != null ? pool.getLong("idle-timeout", 600_000)       : 600_000L;
-        long maxLifetime       = pool != null ? pool.getLong("max-lifetime", 1_800_000)     : 1_800_000L;
 
-        DatabaseSettings settings = DatabaseSettings.builder()
-            .url("jdbc:mysql://" + host + ":" + port + "/" + database
-                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC")
-            .username(username)
-            .password(password)
-            .maximumPoolSize(maxPoolSize)
-            .minimumIdle(minIdle)
-            .connectionTimeoutMs(connectionTimeout)
-            .idleTimeoutMs(idleTimeout)
-            .maxLifetimeMs(maxLifetime)
-            .build();
+        HikariConfig hikari = new HikariConfig();
+        hikari.setJdbcUrl("jdbc:mysql://" + host + ":" + port + "/" + database
+            + "?sslMode=" + sslMode + "&allowPublicKeyRetrieval=" + keyRetrieval + "&serverTimezone=UTC");
+        hikari.setUsername(config.getString("username", "root"));
+        hikari.setPassword(config.getString("password", ""));
+        hikari.setMaximumPoolSize(pool != null ? pool.getInt("maximum-pool-size", 10) : 10);
+        hikari.setMinimumIdle(pool != null ? pool.getInt("minimum-idle", 2) : 2);
+        hikari.setConnectionTimeout(pool != null ? pool.getLong("connection-timeout", 30_000) : 30_000L);
+        hikari.setIdleTimeout(pool != null ? pool.getLong("idle-timeout", 600_000) : 600_000L);
+        hikari.setMaxLifetime(pool != null ? pool.getLong("max-lifetime", 1_800_000) : 1_800_000L);
+        hikari.setPoolName("EzBounty-MySQL");
+        hikari.addDataSourceProperty("cachePrepStmts", "true");
+        hikari.addDataSourceProperty("prepStmtCacheSize", "250");
+        hikari.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
 
-        HikariConfig hk = new HikariConfig();
-        hk.setJdbcUrl(settings.getUrl());
-        hk.setUsername(settings.getUsername());
-        hk.setPassword(settings.getPassword());
-        hk.setMaximumPoolSize(settings.getMaximumPoolSize());
-        hk.setMinimumIdle(settings.getMinimumIdle());
-        hk.setConnectionTimeout(settings.getConnectionTimeoutMs());
-        hk.setIdleTimeout(settings.getIdleTimeoutMs());
-        hk.setMaxLifetime(settings.getMaxLifetimeMs());
-        hk.setPoolName("EzBounty-MySQL");
-        hk.addDataSourceProperty("cachePrepStmts", "true");
-        hk.addDataSourceProperty("prepStmtCacheSize", "250");
-        hk.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-
-        hikariDataSource = new HikariDataSource(hk);
+        hikariDataSource = new HikariDataSource(hikari);
         return new DataSourceJdbcStore(hikariDataSource);
     }
 
-    /** Build a {@link DataSourceJdbcStore} for SQLite (single-connection, no pool required). */
+    /** One pooled connection: SQLite allows a single writer. */
     private DataSourceJdbcStore buildSqliteStore() {
-        File dbFile = new File(plugin.getDataFolder(), "data.db");
         plugin.getDataFolder().mkdirs();
+        File dbFile = new File(plugin.getDataFolder(), "data.db");
 
-        DatabaseSettings settings = DatabaseSettings.builder()
-            .url("jdbc:sqlite:" + dbFile.getAbsolutePath())
-            .build();
+        HikariConfig hikari = new HikariConfig();
+        hikari.setJdbcUrl("jdbc:sqlite:" + dbFile.getAbsolutePath());
+        hikari.setDriverClassName("org.sqlite.JDBC");
+        hikari.setMaximumPoolSize(1);
+        hikari.setPoolName("EzBounty-SQLite");
 
-        JaloquentConfig.setDatabaseSettings(settings);
-        return JaloquentConfig.buildStore();
+        hikariDataSource = new HikariDataSource(hikari);
+        return new DataSourceJdbcStore(hikariDataSource);
     }
 
-    /** Run schema migrations and log any failures without crashing the plugin. */
-    private void runMigrations(SqlDialect dialect) {
+    private void runMigrations(SqlDialect dialect, String prefix) throws Exception {
         List<Migration> migrations = List.of(
-            new M001CreateBountiesTable(),
-            new M002CreateContributorsTable(),
-            new M003CreatePayoutsTable(),
-            new M004CreatePayoutHistoryTable(),
-            new M005CreatePlayerStatsTable()
+            new M001CreateBountiesTable(prefix),
+            new M002CreateContributorsTable(prefix),
+            new M003CreatePayoutsTable(prefix),
+            new M004CreatePayoutHistoryTable(prefix),
+            new M005CreatePlayerStatsTable(prefix)
         );
-        MigrationRunner runner = new MigrationRunner(store, dialect, migrations);
+        new MigrationRunner(store, dialect, migrations).run();
+    }
+
+    /**
+     * Fails early when a table of the same name has another layout, which the migrations
+     * would silently keep.
+     */
+    private void verifySchema() throws Exception {
+        verify("id, created_time, expiry_time", bounties);
+        verify("id, target_uuid, contributor_uuid, amount", contributors);
+        verify("id, total", payouts);
+        verify("id, player_uuid, target_uuid, amount, time", payoutHistory);
+        verify("id, bounties_placed, total_spent_bits", playerStats);
+    }
+
+    private void verify(String columns, String table) throws Exception {
         try {
-            runner.run();
-        } catch (MigrationException e) {
-            plugin.getLogger().log(Level.SEVERE, "Schema migration failed", e);
-            throw new RuntimeException("Schema migration failed", e);
+            store.query("SELECT " + columns + " FROM " + table + " WHERE 1 = 0", List.of());
+        } catch (Exception e) {
+            throw new IllegalStateException("Table " + table + " does not have the expected columns ("
+                + columns + "). Rename it or set another storage.mysql.table-prefix.", e);
         }
-    }
-
-    /** Build a typed {@link ModelRepository} against the shared store. */
-    private <T extends Model> ModelRepository<T> buildRepo(
-            String tableName,
-            ModelFactory<T> factory) {
-        return new ModelRepository<>(store, tableName, factory);
-    }
-
-    /** Delete all contributor rows for a given target UUID. */
-    private void deleteContributorsFor(String targetId) throws Exception {
-        contributorRepo.deleteWhere("target_uuid", targetId);
     }
 }

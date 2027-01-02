@@ -11,7 +11,8 @@ reload-success: "{prefix} <green>Configuration reloaded successfully."
 player-not-found: "{prefix} <red>Player '<yellow>{player}</yellow>' could not be found."
 player-never-joined: "{prefix} <red>Player '<yellow>{player}</yellow>' has never joined the server."
 insufficient-funds: "{prefix} <red>You need <yellow>{amount}</yellow> to do that."
-cooldown-active: "{prefix} <red>Please wait <yellow>{time}</yellow> seconds before placing another bounty."
+transaction-failed: "{prefix} <red>The payment could not be made, so nothing was changed."
+cooldown-active: "{prefix} <red>Please wait <yellow>{time}</yellow> seconds before doing that again."
 
 # Bounty creation
 bounty-created: "{prefix} <green>You have placed a bounty of <yellow>{amount}</yellow> on <gold>{target}</gold>."

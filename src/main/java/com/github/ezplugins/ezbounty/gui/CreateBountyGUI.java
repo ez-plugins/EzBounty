@@ -1,38 +1,41 @@
 package com.github.ezplugins.ezbounty.gui;
 
 import com.github.ezplugins.ezbounty.util.SchedulerCompat;
-import com.github.ezplugins.ezbounty.manager.BountyManager;
+import com.github.ezplugins.ezbounty.service.BountyService;
+import com.github.ezplugins.ezbounty.util.Amounts;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
-import net.milkbowl.vault.economy.Economy;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Simple interactive GUI for creating bounties. Uses chat prompts to collect target and amount.
  */
 public class CreateBountyGUI extends BaseGUI {
-    private final BountyManager bountyManager;
-    private final Economy economy;
+    private final BountyService service;
+    private final PlayerLookup players;
     private final MessageUtil messages;
     private final CurrencyUtil currency;
 
-    private final Map<UUID, String> pendingTarget = new HashMap<>();
-    private final Map<UUID, Double> pendingAmount = new HashMap<>();
+    // Chat arrives off the main thread, and Folia has several main threads
+    private final Map<UUID, String> pendingTarget = new ConcurrentHashMap<>();
+    private final Map<UUID, Double> pendingAmount = new ConcurrentHashMap<>();
     // awaiting state: "target" or "amount"
-    private final Map<UUID, String> awaiting = new HashMap<>();
+    private final Map<UUID, String> awaiting = new ConcurrentHashMap<>();
 
     private static final int SIZE = 27;
     private static final int SLOT_TARGET = 11;
@@ -40,11 +43,11 @@ public class CreateBountyGUI extends BaseGUI {
     private static final int SLOT_CONFIRM = 15;
     private static final int SLOT_CANCEL = 17;
 
-    public CreateBountyGUI(Plugin plugin, BountyManager bountyManager, Economy economy,
+    public CreateBountyGUI(Plugin plugin, BountyService service, PlayerLookup players,
                            MessageUtil messages, CurrencyUtil currency) {
         super(plugin);
-        this.bountyManager = bountyManager;
-        this.economy = economy;
+        this.service = service;
+        this.players = players;
         this.messages = messages;
         this.currency = currency;
     }
@@ -125,111 +128,48 @@ public class CreateBountyGUI extends BaseGUI {
         }
 
         if (slot == SLOT_CONFIRM) {
-            // Validate and perform create
-            if (!player.hasPermission("ezbounty.create")) {
-                messages.send(player, "no-permission");
-                return;
-            }
-
             String targetName = pendingTarget.get(id);
-            Double amt = pendingAmount.get(id);
+            Double amount = pendingAmount.get(id);
 
             if (targetName == null || targetName.isEmpty()) {
                 messages.send(player, "gui-create-missing-target");
                 return;
             }
-            if (amt == null) {
+            if (amount == null) {
                 messages.send(player, "gui-create-missing-amount");
                 return;
             }
 
-            @SuppressWarnings("deprecation")
-            OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
-            if (!target.hasPlayedBefore() && !target.isOnline()) {
+            OfflinePlayer target = players.find(targetName).orElse(null);
+            if (target == null) {
                 messages.send(player, "player-never-joined", MessageUtil.placeholders().add("player", targetName).build());
                 return;
             }
 
-            if (target.getUniqueId().equals(player.getUniqueId()) &&
-                !plugin.getConfig().getBoolean("bounty.allow-self-bounty", false)) {
-                messages.send(player, "bounty-self-not-allowed");
-                return;
+            String name = target.getName() != null ? target.getName() : targetName;
+            if (service.place(player, target, name, amount, false)) {
+                pendingTarget.remove(id);
+                pendingAmount.remove(id);
+                awaiting.remove(id);
+                player.closeInventory();
             }
-
-            double minAmount = plugin.getConfig().getDouble("bounty.min-amount", 100.0);
-            double maxAmount = plugin.getConfig().getDouble("bounty.max-amount", -1);
-            if (amt < minAmount) {
-                messages.send(player, "bounty-too-low", MessageUtil.placeholders().add("min", currency.format(minAmount)).build());
-                return;
-            }
-            if (maxAmount > 0 && amt > maxAmount) {
-                messages.send(player, "bounty-too-high", MessageUtil.placeholders().add("max", currency.format(maxAmount)).build());
-                return;
-            }
-
-            int cooldown = plugin.getConfig().getInt("bounty.create-cooldown", 60);
-            if (bountyManager.isOnCooldown(player.getUniqueId(), cooldown)) {
-                long remaining = bountyManager.getRemainingCooldown(player.getUniqueId(), cooldown);
-                messages.send(player, "cooldown-active", MessageUtil.placeholders().add("time", String.valueOf(remaining)).build());
-                return;
-            }
-
-            double currentTotal = bountyManager.getTotalBounty(target.getUniqueId());
-            double maxTotal = plugin.getConfig().getDouble("bounty.max-total-per-player", -1);
-            if (maxTotal > 0 && (currentTotal + amt) > maxTotal) {
-                messages.send(player, "bounty-total-too-high", MessageUtil.placeholders().add("max", currency.format(maxTotal)).build());
-                return;
-            }
-
-            // Attempt economy withdraw on main thread
-            if (!economy.has(player, amt)) {
-                messages.send(player, "insufficient-funds", MessageUtil.placeholders().add("amount", currency.format(amt)).build());
-                return;
-            }
-
-            economy.withdrawPlayer(player, amt);
-
-            boolean isNew = !bountyManager.hasBounty(target.getUniqueId());
-            bountyManager.createOrAddBounty(target.getUniqueId(), player.getUniqueId(), amt)
-                .whenComplete((res, ex) -> {
-                    // schedule UI updates on main thread
-                    SchedulerCompat.runForEntity(plugin, player, () -> {
-                        if (ex != null) {
-                            messages.send(player, "gui-create-failure");
-                        } else {
-                            bountyManager.setCooldown(player.getUniqueId());
-                            if (isNew) {
-                                messages.send(player, "bounty-created", MessageUtil.placeholders().add("amount", currency.format(amt)).add("target", target.getName()).build());
-                                if (plugin.getConfig().getBoolean("bounty.announce-create", true)) {
-                                    String broadcast = messages.getMessage("bounty-created-broadcast", MessageUtil.placeholders().add("player", player.getName()).add("amount", currency.format(amt)).add("target", target.getName()).build());
-                                    Bukkit.broadcastMessage(broadcast);
-                                }
-                            } else {
-                                double newTotal = bountyManager.getTotalBounty(target.getUniqueId());
-                                messages.send(player, "bounty-added", MessageUtil.placeholders().add("amount", currency.format(amt)).add("target", target.getName()).add("total", currency.format(newTotal)).build());
-                                if (plugin.getConfig().getBoolean("bounty.announce-create", true)) {
-                                    String broadcast = messages.getMessage("bounty-added-broadcast", MessageUtil.placeholders().add("player", player.getName()).add("amount", currency.format(amt)).add("target", target.getName()).add("total", currency.format(newTotal)).build());
-                                    Bukkit.broadcastMessage(broadcast);
-                                }
-                            }
-                        }
-                        // cleanup pending state
-                        pendingTarget.remove(id);
-                        pendingAmount.remove(id);
-                        awaiting.remove(id);
-                    });
-                });
-
-            player.closeInventory();
         }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        pendingTarget.remove(id);
+        pendingAmount.remove(id);
+        awaiting.remove(id);
     }
 
     @EventHandler
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
-        if (!awaiting.containsKey(id)) return;
         String mode = awaiting.get(id);
+        if (mode == null) return;
         event.setCancelled(true);
         String message = event.getMessage().trim();
         if (mode.equals("target")) {
@@ -242,19 +182,16 @@ public class CreateBountyGUI extends BaseGUI {
         if (mode.equals("amount")) {
             // Accept common currency input (commas, currency symbols) and parse safely
             String cleaned = message.replace(",", "").replaceAll("[^0-9.\\-]", "");
-            if (cleaned.isEmpty()) {
+            OptionalDouble amount = Amounts.parse(cleaned, currency.getDecimalPlaces());
+            if (amount.isEmpty()) {
                 messages.send(player, "bounty-invalid-amount");
                 return;
             }
-            try {
-                double amt = Double.parseDouble(cleaned);
-                pendingAmount.put(id, amt);
-                awaiting.remove(id);
-                SchedulerCompat.runForEntity(plugin, player, () -> open(player));
-                messages.send(player, "gui-create-amount-set", MessageUtil.placeholders().add("amount", currency.format(amt)).build());
-            } catch (NumberFormatException e) {
-                messages.send(player, "bounty-invalid-amount");
-            }
+            pendingAmount.put(id, amount.getAsDouble());
+            awaiting.remove(id);
+            SchedulerCompat.runForEntity(plugin, player, () -> open(player));
+            messages.send(player, "gui-create-amount-set",
+                MessageUtil.placeholders().add("amount", currency.format(amount.getAsDouble())).build());
         }
     }
 }

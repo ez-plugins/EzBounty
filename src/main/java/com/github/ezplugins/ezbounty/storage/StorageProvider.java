@@ -7,6 +7,9 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Interface for bounty data storage providers.
+ *
+ * <p>Operations are carried out in the order they are requested. A failed load completes the
+ * future exceptionally rather than returning an empty result.</p>
  */
 public interface StorageProvider {
     
@@ -85,4 +88,14 @@ public interface StorageProvider {
      * @param stats map of UUID -> long[2] where [0] = bountiesPlaced, [1] = totalSpentBits
      */
     CompletableFuture<Void> savePlayerStats(java.util.Map<java.util.UUID, long[]> stats);
+
+    /**
+     * Store one new payout without rewriting the earlier ones.
+     *
+     * @param player   the killer who was paid
+     * @param record   the new history entry
+     * @param newTotal the killer's total including this payout
+     */
+    CompletableFuture<Void> addPayout(java.util.UUID player,
+        com.github.ezplugins.ezbounty.model.PayoutRecord record, double newTotal);
 }

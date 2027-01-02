@@ -120,6 +120,7 @@ Aliases: `/bounties`, `/b`
 | `ezbounty.withdraw` | true | Withdraw own contributions |
 | `ezbounty.stats` | true | View bounty statistics |
 | `ezbounty.track` | true | Use the hunter's tracker (if enabled) |
+| `ezbounty.history.others` | op | View other players' payout history |
 | `ezbounty.exempt` | false | Prevent bounties being placed on this player |
 | `ezbounty.admin` | op | Admin commands and reload |
 | `ezbounty.admin.remove` | op | Force-remove bounties |

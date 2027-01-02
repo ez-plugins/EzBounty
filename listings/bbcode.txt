@@ -114,6 +114,7 @@ Aliases: [ICODE]/bounties[/ICODE], [ICODE]/b[/ICODE]
 [*][FONT=Courier New]ezbounty.withdraw[/FONT]: Withdraw own contributions (default: true)
 [*][FONT=Courier New]ezbounty.stats[/FONT]: View bounty statistics (default: true)
 [*][FONT=Courier New]ezbounty.track[/FONT]: Use the hunter's tracker, if enabled (default: true)
+[*][FONT=Courier New]ezbounty.history.others[/FONT]: View other players' payout history (default: op)
 [*][FONT=Courier New]ezbounty.exempt[/FONT]: Prevent bounties being placed on this player (default: false)
 [*][FONT=Courier New]ezbounty.admin[/FONT]: Admin commands and reload (default: op)
 [*][FONT=Courier New]ezbounty.admin.remove[/FONT]: Force-remove bounties (default: op)

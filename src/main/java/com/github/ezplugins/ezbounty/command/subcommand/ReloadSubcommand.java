@@ -16,22 +16,19 @@ public class ReloadSubcommand implements Subcommand {
 
     @Override
     public boolean execute(CommandSender sender, String[] args) {
-        if (!(sender instanceof Player)) {
-            sender.sendMessage("This command can only be used by players.");
-            return true;
-        }
-
-        Player player = (Player) sender;
-
-        if (!player.hasPermission("ezbounty.admin")) {
-            messages.send(player, "no-permission");
+        if (!sender.hasPermission("ezbounty.admin")) {
+            if (sender instanceof Player player) {
+                messages.send(player, "no-permission");
+            } else {
+                sender.sendMessage("You don't have permission.");
+            }
             return true;
         }
 
         plugin.reloadConfig();
         plugin.reloadMessages();
         plugin.reloadCurrency();
-        messages.send(player, "reload-success");
+        sender.sendMessage(messages.getMessage("reload-success"));
 
         return true;
     }

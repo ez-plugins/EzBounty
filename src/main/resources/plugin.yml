@@ -42,6 +42,9 @@ permissions:
   ezbounty.stats:
     description: Allows players to view bounty statistics
     default: true
+  ezbounty.history.others:
+    description: Allows players to view other players' payout history
+    default: op
   ezbounty.track:
     description: Allows players to track bounty targets, when the tracker is enabled
     default: true
