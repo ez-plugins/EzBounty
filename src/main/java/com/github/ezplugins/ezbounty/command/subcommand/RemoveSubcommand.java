@@ -2,19 +2,23 @@ package com.github.ezplugins.ezbounty.command.subcommand;
 
 import com.github.ezplugins.ezbounty.manager.BountyManager;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class RemoveSubcommand implements Subcommand {
     private final BountyManager bountyManager;
+    private final PlayerLookup players;
     private final MessageUtil messages;
 
-    public RemoveSubcommand(BountyManager bountyManager, MessageUtil messages) {
+    public RemoveSubcommand(BountyManager bountyManager, PlayerLookup players, MessageUtil messages) {
         this.bountyManager = bountyManager;
+        this.players = players;
         this.messages = messages;
     }
 
@@ -37,19 +41,18 @@ public class RemoveSubcommand implements Subcommand {
             return true;
         }
 
-        @SuppressWarnings("deprecation")
-        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-
-        if (!bountyManager.hasBounty(target.getUniqueId())) {
+        Optional<OfflinePlayer> found = players.find(args[1]);
+        if (found.isEmpty() || !bountyManager.hasBounty(found.get().getUniqueId())) {
             messages.send(player, "bounty-not-exists", MessageUtil.placeholders()
-                .add("target", target.getName())
+                .add("target", args[1])
                 .build());
             return true;
         }
 
+        OfflinePlayer target = found.get();
         bountyManager.removeBounty(target.getUniqueId());
         messages.send(player, "bounty-removed-admin", MessageUtil.placeholders()
-            .add("target", target.getName())
+            .add("target", target.getName() != null ? target.getName() : args[1])
             .build());
 
         return true;

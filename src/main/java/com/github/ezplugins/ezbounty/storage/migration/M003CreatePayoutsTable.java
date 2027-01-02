@@ -17,14 +17,21 @@ import com.github.ezframework.javaquerybuilder.query.builder.ColumnType;
  */
 public class M003CreatePayoutsTable implements Migration {
 
+    private final String prefix;
+
+    /** @param prefix table name prefix, {@code ezbounty_} by default */
+    public M003CreatePayoutsTable(String prefix) {
+        this.prefix = prefix;
+    }
+
     @Override
     public String getId() {
-        return "2026_01_01_003_create_payouts_table";
+        return MigrationIds.of("2026_01_01_003_create_payouts_table", prefix);
     }
 
     @Override
     public void up(Schema schema) throws MigrationException {
-        schema.create("ezbounty_payouts", t -> t
+        schema.create(prefix + "payouts", t -> t
             .ifNotExists()
             .id()
             .column("total", ColumnType.DOUBLE.notNull())
@@ -33,6 +40,6 @@ public class M003CreatePayoutsTable implements Migration {
 
     @Override
     public void down(Schema schema) throws MigrationException {
-        schema.dropIfExists("ezbounty_payouts");
+        schema.dropIfExists(prefix + "payouts");
     }
 }

@@ -19,14 +19,21 @@ import com.github.ezframework.javaquerybuilder.query.builder.ColumnType;
  */
 public class M002CreateContributorsTable implements Migration {
 
+    private final String prefix;
+
+    /** @param prefix table name prefix, {@code ezbounty_} by default */
+    public M002CreateContributorsTable(String prefix) {
+        this.prefix = prefix;
+    }
+
     @Override
     public String getId() {
-        return "2026_01_01_002_create_contributors_table";
+        return MigrationIds.of("2026_01_01_002_create_contributors_table", prefix);
     }
 
     @Override
     public void up(Schema schema) throws MigrationException {
-        schema.create("ezbounty_contributors", t -> t
+        schema.create(prefix + "contributors", t -> t
             .ifNotExists()
             .id()
             .string("target_uuid", 36)
@@ -37,6 +44,6 @@ public class M002CreateContributorsTable implements Migration {
 
     @Override
     public void down(Schema schema) throws MigrationException {
-        schema.dropIfExists("ezbounty_contributors");
+        schema.dropIfExists(prefix + "contributors");
     }
 }

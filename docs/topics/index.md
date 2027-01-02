@@ -44,7 +44,7 @@ A professional, feature-complete bounty system for Paper, Spigot, and Folia serv
 | [Configuration](configuration.md) | Full `config.yml` reference |
 | [Commands](commands.md) | All player and admin commands |
 | [Permissions](permissions.md) | Permission node reference |
-| [Storage](storage.md) | YAML / SQLite / MySQL setup and Jaloquent migration overview |
+| [Storage](storage.md) | YAML / SQLite / MySQL setup and schema migrations |
 | [Messages](messages.md) | `messages.yml` keys, MiniMessage format and placeholders |
 | [PlaceholderAPI](placeholderapi.md) | Available `%ezbounty_*%` placeholders |
 | [Developer API](api.md) | Java API usage and event hooks |

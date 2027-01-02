@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * GUI for viewing a player's payout history.
@@ -30,8 +31,10 @@ public class PayoutHistoryGUI extends BaseGUI {
     private final String title;
     private final int size;
 
-    private final Map<UUID, Integer> playerPages = new HashMap<>();
-    private final Map<UUID, Map<Integer, PayoutRecord>> playerSlotMap = new HashMap<>();
+    private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
+    /** Whose history each viewer is looking at. */
+    private final Map<UUID, UUID> playerTargets = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<Integer, PayoutRecord>> playerSlotMap = new ConcurrentHashMap<>();
     private BountyInfoGUI infoGui;
     private PayoutDetailGUI detailGui;
 
@@ -41,9 +44,9 @@ public class PayoutHistoryGUI extends BaseGUI {
         this.messages = messages;
         this.currency = currency;
         this.title = plugin.getConfig().getString("gui.history.title", "&6&lPayout History");
-        this.size = plugin.getConfig().getInt("gui.list.size", 54);
-        this.itemsPerPage = plugin.getConfig().getInt("gui.history.items-per-page",
-            plugin.getConfig().getInt("gui.list.items-per-page", 45));
+        this.size = Math.max(2, Math.min(6, plugin.getConfig().getInt("gui.list.size", 54) / 9)) * 9;
+        this.itemsPerPage = Math.max(1, Math.min(size - 9, plugin.getConfig().getInt("gui.history.items-per-page",
+            plugin.getConfig().getInt("gui.list.items-per-page", 45))));
     }
 
     public void setInfoGui(BountyInfoGUI infoGui) {
@@ -59,6 +62,12 @@ public class PayoutHistoryGUI extends BaseGUI {
         open(player, player.getUniqueId(), 0);
     }
 
+    /** Shows the viewer the page they were last on, for the back button. */
+    public void reopen(Player viewer) {
+        open(viewer, playerTargets.getOrDefault(viewer.getUniqueId(), viewer.getUniqueId()),
+            playerPages.getOrDefault(viewer.getUniqueId(), 0));
+    }
+
     public void open(Player player, int page) {
         open(player, player.getUniqueId(), page);
     }
@@ -72,6 +81,7 @@ public class PayoutHistoryGUI extends BaseGUI {
     public void open(Player viewer, java.util.UUID targetUuid, int page) {
         if (page < 0) page = 0;
         playerPages.put(viewer.getUniqueId(), page);
+        playerTargets.put(viewer.getUniqueId(), targetUuid);
 
         // Title may include target placeholder
         String targetName = org.bukkit.Bukkit.getOfflinePlayer(targetUuid).getName();
@@ -103,7 +113,7 @@ public class PayoutHistoryGUI extends BaseGUI {
             meta.setDisplayName(messages.getMessage("no-history"));
             meta.setLore(messages.getMessageList("gui-history-empty-lore"));
             no.setItemMeta(meta);
-            inv.setItem(22, no);
+            inv.setItem(Math.min(22, size - 10), no);
             registerOpenInventory(viewer.getUniqueId(), inv);
             viewer.openInventory(inv);
             clearCursorAndResync(viewer);
@@ -112,12 +122,8 @@ public class PayoutHistoryGUI extends BaseGUI {
 
         // Fetch page from manager (manager uses 1-based pages)
         List<PayoutRecord> records = bountyManager.getPayoutHistoryPage(targetUuid, page + 1, itemsPerPage);
-        // Start placing items slightly inset to center content
-        int startSlot = 10;
-        for (int i = 0; i < records.size(); i++) {
-            PayoutRecord r = records.get(i);
-            int slot = startSlot + i;
-            if (slot >= size - 9) slot = i; // fallback if size too small
+        for (int slot = 0; slot < records.size(); slot++) {
+            PayoutRecord r = records.get(slot);
             inv.setItem(slot, createHistoryItem(r));
             slotMap.put(slot, r);
         }
@@ -199,12 +205,13 @@ public class PayoutHistoryGUI extends BaseGUI {
             return;
         }
 
+        UUID target = playerTargets.getOrDefault(player.getUniqueId(), player.getUniqueId());
         if (slot == size - 9 && page > 0) {
-            open(player, page - 1);
+            open(player, target, page - 1);
         } else if (slot == size - 1) {
-            int total = bountyManager.getPayoutHistorySize(player.getUniqueId());
+            int total = bountyManager.getPayoutHistorySize(target);
             int maxPage = Math.max(0, (total - 1) / itemsPerPage);
-            if (page < maxPage) open(player, page + 1);
+            if (page < maxPage) open(player, target, page + 1);
         } else if (slot == size - 5) {
             player.closeInventory();
         }

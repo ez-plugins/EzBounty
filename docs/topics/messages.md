@@ -157,6 +157,8 @@ Keys missing from your `messages.yml` use the bundled defaults.
 | `bounty-withdrawn-broadcast` | Broadcast to all players |
 | `bounty-not-contributor` | Player has not contributed to this bounty |
 | `bounty-withdraw-fee` | Fee deduction notice |
+| `transaction-failed` | The economy plugin rejected a payment |
+| `cooldown-active` | A create, add or withdraw cooldown is running (`{time}`) |
 
 ### Auto-expiry
 

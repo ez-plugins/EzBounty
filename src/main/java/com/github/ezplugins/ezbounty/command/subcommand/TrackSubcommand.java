@@ -3,6 +3,7 @@ package com.github.ezplugins.ezbounty.command.subcommand;
 import com.github.ezplugins.ezbounty.manager.BountyManager;
 import com.github.ezplugins.ezbounty.tracker.TrackerManager;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -18,9 +19,12 @@ import java.util.Locale;
 public class TrackSubcommand implements Subcommand {
     private final TrackerManager tracker;
     private final BountyManager bountyManager;
+    private final PlayerLookup players;
     private final MessageUtil messages;
 
-    public TrackSubcommand(TrackerManager tracker, BountyManager bountyManager, MessageUtil messages) {
+    public TrackSubcommand(TrackerManager tracker, BountyManager bountyManager, PlayerLookup players,
+                           MessageUtil messages) {
+        this.players = players;
         this.tracker = tracker;
         this.bountyManager = bountyManager;
         this.messages = messages;
@@ -44,9 +48,8 @@ public class TrackSubcommand implements Subcommand {
             return true;
         }
 
-        @SuppressWarnings("deprecation")
-        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-        if (!target.hasPlayedBefore() && !target.isOnline()) {
+        OfflinePlayer target = players.find(args[1]).orElse(null);
+        if (target == null) {
             messages.send(player, "player-never-joined", MessageUtil.placeholders().add("player", args[1]).build());
             return true;
         }

@@ -1,30 +1,40 @@
 package com.github.ezplugins.ezbounty.storage;
 
 import com.github.ezplugins.ezbounty.model.Bounty;
+import com.github.ezplugins.ezbounty.model.PayoutRecord;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 /**
  * YAML-based storage provider for bounties.
+ *
+ * <p>A file that cannot be read or parsed is never overwritten: {@link #init()} or the load
+ * fails instead, and the plugin stays disabled until the file is repaired.</p>
  */
-public class YamlStorageProvider implements StorageProvider {
+public class YamlStorageProvider extends SerialStorageProvider {
     private final Plugin plugin;
     private final File dataFile;
-    private YamlConfiguration config;
+    private final YamlConfiguration config = new YamlConfiguration();
 
     public YamlStorageProvider(Plugin plugin) {
+        super(plugin.getLogger());
         this.plugin = plugin;
         this.dataFile = new File(plugin.getDataFolder(), "bounties.yml");
     }
@@ -36,227 +46,221 @@ public class YamlStorageProvider implements StorageProvider {
                 dataFile.getParentFile().mkdirs();
                 dataFile.createNewFile();
             }
-            config = YamlConfiguration.loadConfiguration(dataFile);
+            config.load(dataFile);
             return true;
-        } catch (IOException e) {
-            plugin.getLogger().log(Level.SEVERE, "Failed to initialize YAML storage", e);
+        } catch (IOException | InvalidConfigurationException e) {
+            plugin.getLogger().log(Level.SEVERE,
+                "Could not read bounties.yml. It has not been changed; repair it and restart.", e);
             return false;
         }
     }
 
     @Override
-    public void close() {
+    void release() {
         // Nothing to close for YAML
     }
 
     @Override
-    public CompletableFuture<Collection<Bounty>> loadBounties() {
-        return CompletableFuture.supplyAsync(() -> {
-            List<Bounty> bounties = new ArrayList<>();
-            ConfigurationSection section = config.getConfigurationSection("bounties");
-            
-            if (section == null) {
-                return bounties;
-            }
-
-            for (String uuidStr : section.getKeys(false)) {
-                try {
-                    UUID targetUuid = UUID.fromString(uuidStr);
-                    ConfigurationSection bountySection = section.getConfigurationSection(uuidStr);
-                    
-                    if (bountySection == null) continue;
-                    
-                    long createdTime = bountySection.getLong("created", System.currentTimeMillis());
-                    long expiryTime = bountySection.getLong("expiry", 0L);
-                    Map<UUID, Double> contributors = new HashMap<>();
-                    
-                    ConfigurationSection contributorsSection = bountySection.getConfigurationSection("contributors");
-                    if (contributorsSection != null) {
-                        for (String contributorUuidStr : contributorsSection.getKeys(false)) {
-                            UUID contributorUuid = UUID.fromString(contributorUuidStr);
-                            double amount = contributorsSection.getDouble(contributorUuidStr);
-                            contributors.put(contributorUuid, amount);
-                        }
-                    }
-                    
-                    bounties.add(new Bounty(targetUuid, contributors, createdTime, expiryTime));
-                } catch (IllegalArgumentException e) {
-                    plugin.getLogger().warning("Invalid UUID in bounties.yml: " + uuidStr);
-                }
-            }
-            
+    Collection<Bounty> doLoadBounties() {
+        List<Bounty> bounties = new ArrayList<>();
+        ConfigurationSection section = config.getConfigurationSection("bounties");
+        if (section == null) {
             return bounties;
-        });
-    }
+        }
 
-    @Override
-    public CompletableFuture<Void> saveBounty(Bounty bounty) {
-        return CompletableFuture.runAsync(() -> {
-            String path = "bounties." + bounty.getTargetUuid().toString();
-            config.set(path + ".created", bounty.getCreatedTime());
-            config.set(path + ".expiry", bounty.getExpiryTime());
-            
-            // Clear existing contributors
-            config.set(path + ".contributors", null);
-            
-            // Save contributors
-            for (Map.Entry<UUID, Double> entry : bounty.getContributors().entrySet()) {
-                config.set(path + ".contributors." + entry.getKey().toString(), entry.getValue());
-            }
-            
-            save();
-        });
-    }
+        for (String targetKey : section.getKeys(false)) {
+            ConfigurationSection bountySection = requireSection(section, targetKey);
+            UUID target = UUID.fromString(targetKey);
+            Map<UUID, Double> contributors = new HashMap<>();
 
-    @Override
-    public CompletableFuture<Void> removeBounty(UUID targetUuid) {
-        return CompletableFuture.runAsync(() -> {
-            config.set("bounties." + targetUuid.toString(), null);
-            save();
-        });
-    }
-
-    @Override
-    public CompletableFuture<Void> saveAll(Collection<Bounty> bounties) {
-        return CompletableFuture.runAsync(() -> {
-            config.set("bounties", null);
-            
-            for (Bounty bounty : bounties) {
-                String path = "bounties." + bounty.getTargetUuid().toString();
-                config.set(path + ".created", bounty.getCreatedTime());
-                
-                for (Map.Entry<UUID, Double> entry : bounty.getContributors().entrySet()) {
-                    config.set(path + ".contributors." + entry.getKey().toString(), entry.getValue());
-                }
-            }
-            
-            save();
-        });
-    }
-
-    @Override
-    public CompletableFuture<java.util.Map<java.util.UUID, Double>> loadPaidOuts() {
-        return CompletableFuture.supplyAsync(() -> {
-            java.util.Map<java.util.UUID, Double> map = new java.util.HashMap<>();
-            ConfigurationSection section = config.getConfigurationSection("paid_outs");
-            if (section == null) return map;
-
-            for (String uuidStr : section.getKeys(false)) {
-                try {
-                    java.util.UUID uuid = java.util.UUID.fromString(uuidStr);
-                    double amount = section.getDouble(uuidStr, 0.0);
-                    map.put(uuid, amount);
-                } catch (IllegalArgumentException e) {
-                    plugin.getLogger().warning("Invalid UUID in bounties.yml paid_outs: " + uuidStr);
-                }
-            }
-
-            return map;
-        });
-    }
-
-    @Override
-    public CompletableFuture<Void> savePaidOuts(java.util.Map<java.util.UUID, Double> paidOuts) {
-        return CompletableFuture.runAsync(() -> {
-            config.set("paid_outs", null);
-            for (java.util.Map.Entry<java.util.UUID, Double> entry : paidOuts.entrySet()) {
-                config.set("paid_outs." + entry.getKey().toString(), entry.getValue());
-            }
-            save();
-        });
-    }
-
-    @Override
-    public CompletableFuture<java.util.Map<java.util.UUID, java.util.List<com.github.ezplugins.ezbounty.model.PayoutRecord>>> loadPayoutHistory() {
-        return CompletableFuture.supplyAsync(() -> {
-            java.util.Map<java.util.UUID, java.util.List<com.github.ezplugins.ezbounty.model.PayoutRecord>>
-                map = new java.util.HashMap<>();
-
-            ConfigurationSection section = config.getConfigurationSection("payout_history");
-            if (section == null) return map;
-
-            for (String playerUuidStr : section.getKeys(false)) {
-                try {
-                    java.util.UUID playerUuid = java.util.UUID.fromString(playerUuidStr);
-                    ConfigurationSection listSection = section.getConfigurationSection(playerUuidStr);
-                    if (listSection == null) continue;
-
-                    java.util.List<com.github.ezplugins.ezbounty.model.PayoutRecord> list = new java.util.ArrayList<>();
-                    for (String key : listSection.getKeys(false)) {
-                        ConfigurationSection item = listSection.getConfigurationSection(key);
-                        if (item == null) continue;
-                        java.util.UUID target = java.util.UUID.fromString(item.getString("target"));
-                        double amount = item.getDouble("amount", 0.0);
-                        long time = item.getLong("time", System.currentTimeMillis());
-                        list.add(new com.github.ezplugins.ezbounty.model.PayoutRecord(target, amount, time));
+            ConfigurationSection contributorsSection = bountySection.getConfigurationSection("contributors");
+            if (contributorsSection != null) {
+                for (String contributorKey : contributorsSection.getKeys(false)) {
+                    double amount = requireNumber(contributorsSection, contributorKey);
+                    if (isUsableAmount(amount, "bounty on " + targetKey)) {
+                        contributors.put(UUID.fromString(contributorKey), amount);
                     }
-                    map.put(playerUuid, list);
-                } catch (IllegalArgumentException e) {
-                    plugin.getLogger().warning("Invalid UUID in bounties.yml payout_history: " + playerUuidStr);
                 }
             }
 
-            return map;
-        });
+            if (!contributors.isEmpty()) {
+                bounties.add(new Bounty(target, contributors,
+                    bountySection.getLong("created", System.currentTimeMillis()),
+                    bountySection.getLong("expiry", 0L)));
+            }
+        }
+        return bounties;
     }
 
     @Override
-    public CompletableFuture<Void> savePayoutHistory(java.util.Map<java.util.UUID, java.util.List<com.github.ezplugins.ezbounty.model.PayoutRecord>> history) {
-        return CompletableFuture.runAsync(() -> {
-            config.set("payout_history", null);
-            for (java.util.Map.Entry<java.util.UUID, java.util.List<com.github.ezplugins.ezbounty.model.PayoutRecord>> e : history.entrySet()) {
-                String base = "payout_history." + e.getKey().toString();
-                int i = 0;
-                for (com.github.ezplugins.ezbounty.model.PayoutRecord r : e.getValue()) {
-                    String node = base + "." + i;
-                    config.set(node + ".target", r.getTargetUuid().toString());
-                    config.set(node + ".amount", r.getAmount());
-                    config.set(node + ".time", r.getTime());
-                    i++;
+    void doSaveBounty(Bounty bounty) throws IOException {
+        writeBounty(bounty);
+        save();
+    }
+
+    @Override
+    void doRemoveBounty(UUID targetUuid) throws IOException {
+        config.set("bounties." + targetUuid, null);
+        save();
+    }
+
+    @Override
+    void doSaveAll(Collection<Bounty> bounties) throws IOException {
+        config.set("bounties", null);
+        bounties.forEach(this::writeBounty);
+        save();
+    }
+
+    @Override
+    Map<UUID, Double> doLoadPaidOuts() {
+        Map<UUID, Double> map = new HashMap<>();
+        ConfigurationSection section = config.getConfigurationSection("paid_outs");
+        if (section == null) {
+            return map;
+        }
+        for (String key : section.getKeys(false)) {
+            double amount = requireNumber(section, key);
+            if (isUsableAmount(amount, "payout total of " + key)) {
+                map.put(UUID.fromString(key), amount);
+            }
+        }
+        return map;
+    }
+
+    @Override
+    void doSavePaidOuts(Map<UUID, Double> paidOuts) throws IOException {
+        config.set("paid_outs", null);
+        paidOuts.forEach((player, total) -> config.set("paid_outs." + player, total));
+        save();
+    }
+
+    @Override
+    Map<UUID, List<PayoutRecord>> doLoadPayoutHistory() {
+        Map<UUID, List<PayoutRecord>> map = new HashMap<>();
+        ConfigurationSection section = config.getConfigurationSection("payout_history");
+        if (section == null) {
+            return map;
+        }
+
+        for (String playerKey : section.getKeys(false)) {
+            ConfigurationSection listSection = requireSection(section, playerKey);
+            List<PayoutRecord> list = new ArrayList<>();
+            for (String key : listSection.getKeys(false)) {
+                ConfigurationSection item = requireSection(listSection, key);
+                String target = item.getString("target");
+                if (target == null) {
+                    throw invalid(item.getCurrentPath() + ".target");
+                }
+                double amount = requireNumber(item, "amount");
+                if (isUsableAmount(amount, "payout history of " + playerKey)) {
+                    list.add(new PayoutRecord(UUID.fromString(target), amount,
+                        item.getLong("time", System.currentTimeMillis())));
                 }
             }
-            save();
-        });
+            map.put(UUID.fromString(playerKey), list);
+        }
+        return map;
     }
 
     @Override
-    public CompletableFuture<java.util.Map<java.util.UUID, long[]>> loadPlayerStats() {
-        return CompletableFuture.supplyAsync(() -> {
-            java.util.Map<java.util.UUID, long[]> map = new java.util.HashMap<>();
-            ConfigurationSection section = config.getConfigurationSection("player_stats");
-            if (section == null) return map;
-            for (String uuidStr : section.getKeys(false)) {
-                try {
-                    java.util.UUID uuid = java.util.UUID.fromString(uuidStr);
-                    ConfigurationSection s = section.getConfigurationSection(uuidStr);
-                    if (s == null) continue;
-                    long placed = s.getLong("placed", 0);
-                    long spentBits = s.getLong("spent_bits", 0);
-                    map.put(uuid, new long[]{placed, spentBits});
-                } catch (IllegalArgumentException ignored) {}
+    void doSavePayoutHistory(Map<UUID, List<PayoutRecord>> history) throws IOException {
+        config.set("payout_history", null);
+        history.forEach((player, records) -> {
+            for (int i = 0; i < records.size(); i++) {
+                writeRecord("payout_history." + player + "." + i, records.get(i));
             }
+        });
+        save();
+    }
+
+    @Override
+    void doAddPayout(UUID player, PayoutRecord record, double newTotal) throws IOException {
+        config.set("paid_outs." + player, newTotal);
+        ConfigurationSection list = config.getConfigurationSection("payout_history." + player);
+        int index = list == null ? 0 : list.getKeys(false).size();
+        while (list != null && list.contains(String.valueOf(index))) {
+            index++;
+        }
+        writeRecord("payout_history." + player + "." + index, record);
+        save();
+    }
+
+    @Override
+    Map<UUID, long[]> doLoadPlayerStats() {
+        Map<UUID, long[]> map = new HashMap<>();
+        ConfigurationSection section = config.getConfigurationSection("player_stats");
+        if (section == null) {
             return map;
-        });
+        }
+        for (String key : section.getKeys(false)) {
+            ConfigurationSection stats = requireSection(section, key);
+            map.put(UUID.fromString(key),
+                new long[]{stats.getLong("placed", 0), stats.getLong("spent_bits", 0)});
+        }
+        return map;
     }
 
     @Override
-    public CompletableFuture<Void> savePlayerStats(java.util.Map<java.util.UUID, long[]> stats) {
-        return CompletableFuture.runAsync(() -> {
-            config.set("player_stats", null);
-            for (java.util.Map.Entry<java.util.UUID, long[]> e : stats.entrySet()) {
-                String base = "player_stats." + e.getKey().toString();
-                config.set(base + ".placed", e.getValue()[0]);
-                config.set(base + ".spent_bits", e.getValue()[1]);
-            }
-            save();
+    void doSavePlayerStats(Map<UUID, long[]> stats) throws IOException {
+        config.set("player_stats", null);
+        stats.forEach((player, values) -> {
+            config.set("player_stats." + player + ".placed", values[0]);
+            config.set("player_stats." + player + ".spent_bits", values[1]);
         });
+        save();
     }
 
-    private void save() {
+    private void writeBounty(Bounty bounty) {
+        String path = "bounties." + bounty.getTargetUuid();
+        config.set(path, null);
+        config.set(path + ".created", bounty.getCreatedTime());
+        config.set(path + ".expiry", bounty.getExpiryTime());
+        bounty.getContributors().forEach((contributor, amount) ->
+            config.set(path + ".contributors." + contributor, amount));
+    }
+
+    private void writeRecord(String path, PayoutRecord record) {
+        config.set(path + ".target", record.getTargetUuid().toString());
+        config.set(path + ".amount", record.getAmount());
+        config.set(path + ".time", record.getTime());
+    }
+
+    private ConfigurationSection requireSection(ConfigurationSection parent, String key) {
+        ConfigurationSection section = parent.getConfigurationSection(key);
+        if (section == null) {
+            throw invalid(parent.getCurrentPath() + "." + key);
+        }
+        return section;
+    }
+
+    private double requireNumber(ConfigurationSection parent, String key) {
+        if (parent.get(key) instanceof Number number) {
+            return number.doubleValue();
+        }
+        throw invalid(parent.getCurrentPath() + "." + key);
+    }
+
+    private static IllegalStateException invalid(String path) {
+        return new IllegalStateException("Invalid entry in bounties.yml: " + path);
+    }
+
+    private boolean isUsableAmount(double amount, String where) {
+        if (Double.isFinite(amount) && amount >= 0) {
+            return true;
+        }
+        plugin.getLogger().warning("Ignoring invalid amount " + amount + " in the " + where);
+        return false;
+    }
+
+    /** Writes to a temporary file first, so a crash cannot leave a half-written data file. */
+    private void save() throws IOException {
+        Path target = dataFile.toPath();
+        Path temporary = target.resolveSibling(dataFile.getName() + ".tmp");
+        Files.writeString(temporary, config.saveToString(), StandardCharsets.UTF_8);
         try {
-            config.save(dataFile);
-        } catch (IOException e) {
-            plugin.getLogger().log(Level.SEVERE, "Failed to save bounties.yml", e);
+            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 }

@@ -20,14 +20,21 @@ import com.github.ezframework.javaquerybuilder.query.builder.ColumnType;
  */
 public class M004CreatePayoutHistoryTable implements Migration {
 
+    private final String prefix;
+
+    /** @param prefix table name prefix, {@code ezbounty_} by default */
+    public M004CreatePayoutHistoryTable(String prefix) {
+        this.prefix = prefix;
+    }
+
     @Override
     public String getId() {
-        return "2026_01_01_004_create_payout_history_table";
+        return MigrationIds.of("2026_01_01_004_create_payout_history_table", prefix);
     }
 
     @Override
     public void up(Schema schema) throws MigrationException {
-        schema.create("ezbounty_payout_history", t -> t
+        schema.create(prefix + "payout_history", t -> t
             .ifNotExists()
             .id()
             .string("player_uuid", 36)
@@ -39,6 +46,6 @@ public class M004CreatePayoutHistoryTable implements Migration {
 
     @Override
     public void down(Schema schema) throws MigrationException {
-        schema.dropIfExists("ezbounty_payout_history");
+        schema.dropIfExists(prefix + "payout_history");
     }
 }

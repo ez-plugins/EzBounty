@@ -8,8 +8,8 @@ nav_order: 6
 {: .no_toc }
 
 EzBounty ships with three storage backends.  
-All database backends use **[Jaloquent](https://github.com/EzFramework/Jaloquent)**
-with the **[JavaQueryBuilder](https://github.com/EzFramework/JavaQueryBuilder)** ORM.
+The database backends use **[Jaloquent](https://github.com/EzFramework/Jaloquent)** for connections,
+transactions and schema migrations.
 
 ## Table of contents
 {: .no_toc .text-delta }
@@ -21,8 +21,9 @@ with the **[JavaQueryBuilder](https://github.com/EzFramework/JavaQueryBuilder)**
 
 ## YAML (default)
 
-Bounties and history are stored as flat YAML files inside `plugins/EzBounty/`.  
-No external dependencies required.
+Bounties and history are stored in `plugins/EzBounty/bounties.yml`.  
+No external dependencies required. If the file cannot be read, the plugin disables itself and leaves
+the file as it is.
 
 ```yaml
 storage:
@@ -79,6 +80,8 @@ storage:
     username: root
     password: password
     table-prefix: ezbounty_
+    ssl-mode: PREFERRED
+    allow-public-key-retrieval: false
     pool:
       maximum-pool-size: 10
       minimum-idle: 2
@@ -94,58 +97,24 @@ storage:
 | `database` | `minecraft` | Database name |
 | `username` | `root` | Database user |
 | `password` | `password` | Database password |
+| `table-prefix` | `ezbounty_` | Prefix of every table name (letters, digits and underscores) |
+| `ssl-mode` | `PREFERRED` | `DISABLED`, `PREFERRED`, `REQUIRED`, `VERIFY_CA` or `VERIFY_IDENTITY` |
+| `allow-public-key-retrieval` | `true` if missing, `false` in new files | Log in without TLS by fetching the server's key |
 | `pool.maximum-pool-size` | `10` | Maximum connections in the pool |
 | `pool.minimum-idle` | `2` | Minimum idle connections |
 | `pool.connection-timeout` | `30000` | Connection acquisition timeout (ms) |
 | `pool.idle-timeout` | `600000` | Idle connection eviction time (ms) |
 | `pool.max-lifetime` | `1800000` | Maximum connection lifetime (ms) |
 
+### Securing a remote database
+
+`PREFERRED` encrypts when the server offers it, but does not check who answers. If the database is on
+another machine, use `VERIFY_IDENTITY`, or `REQUIRED` when the server has no trusted certificate, and
+set `allow-public-key-retrieval: false`. The plugin warns at startup otherwise.
+
 ### Schema migrations
 
-Jaloquent uses the same migration classes as SQLite, but emits `MYSQL` dialect SQL.  
-The `table-prefix` config key is applied automatically by `JaloquentStorageProvider`.
-
----
-
-## Jaloquent overview
-
-EzBounty uses Jaloquent's **active-record** pattern:
-
-```java
-// Find a bounty by target UUID
-Optional<BountyModel> bounty = bountyRepo.findById(targetUuid.toString());
-
-// Create or update
-BountyModel model = bounty.orElse(new BountyModel(targetUuid.toString()));
-model.set("expiry_time", expiryEpoch);
-model.save(bountyRepo);
-
-// Query contributors
-List<ContributorModel> contribs = contributorRepo.findAll(
-    new QueryBuilder().whereEquals("target_uuid", targetUuid.toString()).build()
-);
-
-// Delete
-contribs.forEach(c -> c.delete(contributorRepo));
-```
-
-Migrations are declared as classes that implement `Migration`:
-
-```java
-public class M001CreateBountiesTable implements Migration {
-    @Override public String getId() { return "2026_01_01_001_create_bounties_table"; }
-    @Override public void up(Schema schema, SqlDialect dialect) {
-        schema.create("ezbounty_bounties", table -> table
-            .ifNotExists()
-            .id()
-            .bigInteger("created_time")
-            .bigInteger("expiry_time")
-        );
-    }
-    @Override public void down(Schema schema, SqlDialect dialect) {
-        schema.dropIfExists("ezbounty_bounties");
-    }
-}
-```
-
-The `MigrationRunner` tracks which migrations have run in the `jaloquent_migrations` table and only runs new ones.
+Jaloquent uses the same migration classes as SQLite, but emits `MYSQL` dialect SQL, with
+`table-prefix` in front of each table name. Startup fails if a table of that name already exists with
+a different layout. Servers that share a database need different prefixes: each one keeps its
+bounties in memory and does not see the others' changes.

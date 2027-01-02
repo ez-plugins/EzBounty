@@ -21,6 +21,11 @@ storage:
     username: root
     password: password
     table-prefix: ezbounty_
+    # DISABLED, PREFERRED, REQUIRED, VERIFY_CA or VERIFY_IDENTITY. For a database on
+    # another machine use VERIFY_IDENTITY, or REQUIRED if it has no trusted certificate.
+    ssl-mode: PREFERRED
+    # Only needed to log in without TLS. It lets an interceptor obtain the password.
+    allow-public-key-retrieval: false
     # Connection pool settings (HikariCP)
     pool:
       maximum-pool-size: 10
@@ -41,6 +46,10 @@ bounty:
   allow-self-bounty: false
   # Cooldown in seconds between placing bounties (0 to disable)
   create-cooldown: 60
+  # Cooldown in seconds between additions to bounties (0 to disable)
+  add-cooldown: 30
+  # Cooldown in seconds between withdrawals (0 to disable)
+  withdraw-cooldown: 30
   # Tax percentage taken from bounty when collected (0-100)
   tax-percentage: 0.0
   # Whether to announce bounty creation in chat
@@ -160,8 +169,3 @@ currency:
 performance:
   # How often to save data to storage (in ticks, 20 ticks = 1 second)
   save-interval: 6000  # 5 minutes
-  # Whether to save data asynchronously
-  async-save: true
-
-# Debug mode
-debug: false

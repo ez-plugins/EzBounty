@@ -17,6 +17,7 @@ public class CurrencyUtil {
     private static final List<String> DEFAULT_SUFFIXES = List.of("k", "m", "b", "t");
 
     private String symbol;
+    private int decimalPlaces;
     private boolean symbolBefore;
     private DecimalFormat format;
     private boolean compact;
@@ -39,7 +40,7 @@ public class CurrencyUtil {
         String thousandsSep = config.getString("thousands-separator", ",");
         String decimalSep = config.getString("decimal-separator", ".");
 
-        int decimalPlaces = Math.max(0, config.getInt("decimal-places", 2));
+        decimalPlaces = Math.max(0, config.getInt("decimal-places", 2));
         format = createFormat(thousandsSep, decimalSep);
         format.setMinimumFractionDigits(decimalPlaces);
         format.setMaximumFractionDigits(decimalPlaces);
@@ -65,6 +66,11 @@ public class CurrencyUtil {
         DecimalFormat result = new DecimalFormat("#,##0", symbols);
         result.setGroupingUsed(!thousandsSep.isEmpty());
         return result;
+    }
+
+    /** The configured number of decimals, which typed amounts are rounded to. */
+    public int getDecimalPlaces() {
+        return decimalPlaces;
     }
 
     /**

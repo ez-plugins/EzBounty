@@ -3,6 +3,7 @@ package com.github.ezplugins.ezbounty.placeholder;
 import com.github.ezplugins.ezbounty.EzBountyPlugin;
 import com.github.ezplugins.ezbounty.manager.BountyManager;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -25,9 +26,12 @@ import java.util.UUID;
 public class EzBountyExpansion extends PlaceholderExpansion {
     private final EzBountyPlugin plugin;
     private final BountyManager bountyManager;
+    private final PlayerLookup players;
     private final CurrencyUtil currency;
 
-    public EzBountyExpansion(EzBountyPlugin plugin, BountyManager bountyManager, CurrencyUtil currency) {
+    public EzBountyExpansion(EzBountyPlugin plugin, BountyManager bountyManager, PlayerLookup players,
+                             CurrencyUtil currency) {
+        this.players = players;
         this.plugin = plugin;
         this.bountyManager = bountyManager;
         this.currency = currency;
@@ -84,18 +88,19 @@ public class EzBountyExpansion extends PlaceholderExpansion {
         // %ezbounty_target_bounty_<player>%
         if (params.startsWith("target_bounty_")) {
             String playerName = params.substring("target_bounty_".length());
-            @SuppressWarnings("deprecation")
-            OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
-            double amount = bountyManager.getTotalBounty(target.getUniqueId());
+            double amount = players.find(playerName)
+                .map(target -> bountyManager.getTotalBounty(target.getUniqueId()))
+                .orElse(0.0);
             return currency.format(amount);
         }
 
         // %ezbounty_stats_earned_<player>%
         if (params.startsWith("stats_earned_")) {
             String playerName = params.substring("stats_earned_".length());
-            @SuppressWarnings("deprecation")
-            OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
-            return currency.format(bountyManager.getTotalPaidOut(target.getUniqueId()));
+            double earned = players.find(playerName)
+                .map(target -> bountyManager.getTotalPaidOut(target.getUniqueId()))
+                .orElse(0.0);
+            return currency.format(earned);
         }
 
         return null;

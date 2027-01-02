@@ -12,6 +12,8 @@ import com.github.ezplugins.ezbounty.gui.BountyInfoGUI;
 import com.github.ezplugins.ezbounty.gui.BountyListGUI;
 import com.github.ezplugins.ezbounty.listener.BountyClaimListener;
 import com.github.ezplugins.ezbounty.manager.BountyManager;
+import com.github.ezplugins.ezbounty.service.BountyService;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import com.github.ezplugins.ezbounty.storage.JaloquentStorageProvider;
 import com.github.ezplugins.ezbounty.storage.StorageProvider;
 import com.github.ezplugins.ezbounty.storage.YamlStorageProvider;
@@ -29,6 +31,7 @@ import org.bstats.bukkit.Metrics;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.concurrent.CompletionException;
 import java.util.logging.Level;
 
 /**
@@ -85,9 +88,25 @@ public final class EzBountyPlugin extends JavaPlugin {
         }
         
         // Initialize bounty manager
-        BountyConfig bountyConfig = new BountyConfig(getConfig());
-        bountyManager = new BountyManager(getLogger(), bountyConfig, storage);
-        bountyManager.init().join(); // Wait for initialization
+        BountyConfig bountyConfig = new BountyConfig(this::getConfig);
+        BountyManager manager = new BountyManager(getLogger(), bountyConfig, storage);
+        try {
+            manager.init().join(); // Wait for initialization
+        } catch (CompletionException e) {
+            // bountyManager stays unset, so onDisable cannot save over the data that failed to load
+            getLogger().log(Level.SEVERE, "Could not load the stored bounties. Nothing has been changed.", e);
+            storage.close();
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        bountyManager = manager;
+        BountyService service = new BountyService(getLogger(), bountyConfig, bountyManager, economy,
+            messageUtil, currencyUtil);
+
+        // Name lookups that never ask Mojang
+        PlayerLookup players = new PlayerLookup();
+        getServer().getPluginManager().registerEvents(players, this);
+        SchedulerCompat.runTaskAsync(this, players::index);
         
         // Initialize GUI
         listGUI = new BountyListGUI(this, bountyManager, messageUtil, currencyUtil);
@@ -101,14 +120,14 @@ public final class EzBountyPlugin extends JavaPlugin {
         SchedulerCompat.runTaskTimer(this, tracker, 20L, 20L);
 
         // Register commands
-        BountyCommand bountyCommand = new BountyCommand(this, bountyManager, economy, 
+        BountyCommand bountyCommand = new BountyCommand(this, bountyManager, service, players,
             messageUtil, currencyUtil, listGUI, infoGUI, tracker);
         getCommand("bounty").setExecutor(bountyCommand);
         getCommand("bounty").setTabCompleter(bountyCommand);
         
         // Register listeners
         getServer().getPluginManager().registerEvents(
-            new BountyClaimListener(this, bountyManager, economy, messageUtil, currencyUtil), this);
+            new BountyClaimListener(this, bountyConfig, service, messageUtil, currencyUtil), this);
         
         // Setup bStats
         MetricsCharts.register(new Metrics(this, BSTATS_PLUGIN_ID), this,
@@ -116,7 +135,7 @@ public final class EzBountyPlugin extends JavaPlugin {
 
         // Register PlaceholderAPI expansion if available
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new EzBountyExpansion(this, bountyManager, currencyUtil).register();
+            new EzBountyExpansion(this, bountyManager, players, currencyUtil).register();
             getLogger().info("PlaceholderAPI expansion registered.");
         }
 
@@ -127,15 +146,10 @@ public final class EzBountyPlugin extends JavaPlugin {
             this,
             org.bukkit.plugin.ServicePriority.Normal);
 
-        // Start bounty expiry task if expiry-hours > 0
-        long expiryHours = getConfig().getLong("bounty.expiry-hours", 0L);
-        if (expiryHours > 0) {
-            long checkIntervalTicks = 20L * 60; // every minute
-            BountyExpiryTask expiryTask = new BountyExpiryTask(
-                this, bountyManager, economy, messageUtil, currencyUtil);
-            SchedulerCompat.runTaskTimer(this, expiryTask, checkIntervalTicks, checkIntervalTicks);
-            getLogger().info("Bounty expiry task started (checking every minute).");
-        }
+        // Refund expired bounties and bounties on banned players, every minute
+        long checkIntervalTicks = 20L * 60;
+        SchedulerCompat.runTaskTimer(this, new BountyExpiryTask(bountyConfig, bountyManager, service),
+            checkIntervalTicks, checkIntervalTicks);
 
         // Start auto-save task
         int saveInterval = getConfig().getInt("performance.save-interval", 6000);
@@ -155,7 +169,11 @@ public final class EzBountyPlugin extends JavaPlugin {
         
         // Save all bounties
         if (bountyManager != null) {
-            bountyManager.saveAll().join();
+            try {
+                bountyManager.saveAll().join();
+            } catch (CompletionException e) {
+                getLogger().log(Level.SEVERE, "Could not save everything on shutdown", e);
+            }
             bountyManager.close();
         }
         if (tracker != null) {

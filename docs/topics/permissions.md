@@ -24,6 +24,7 @@ nav_order: 5
 | `ezbounty.claim` | Claim a bounty reward by killing the target | `true` |
 | `ezbounty.withdraw` | Withdraw own contributions from a bounty | `true` |
 | `ezbounty.track` | Use the hunter's tracker, when enabled | `true` |
+| `ezbounty.history.others` | View other players' payout history | `op` |
 | `ezbounty.stats` | View bounty statistics | `true` |
 | `ezbounty.exempt` | Prevent bounties from being placed on or claimed for this player | `false` |
 | `ezbounty.admin` | General admin access (reload, etc.) | `op` |

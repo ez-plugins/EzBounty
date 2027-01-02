@@ -50,3 +50,6 @@ Aliases: `/bounties`, `/b`
 - `<player>` accepts the exact in-game name (case-insensitive).
 - `<amount>` accepts plain numbers (`500` or `500.50`). Shorthand such as `5k` is not supported.
 - The `/bounty withdraw` command deducts any configured `withdraw-fee-percentage` before refunding.
+- `/bounty add` follows the same rules as `create` (self bounty, exempt target, blacklisted world, per-player limit and maximum).
+- `/bounty reload` and `/bounty setamount` also work from the console.
+- Names are only matched against players who have played on the server.

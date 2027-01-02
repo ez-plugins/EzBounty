@@ -1,8 +1,8 @@
 package com.github.ezplugins.ezbounty.command.subcommand;
 
-import com.github.ezplugins.ezbounty.EzBountyPlugin;
 import com.github.ezplugins.ezbounty.manager.BountyManager;
-import com.github.ezplugins.ezbounty.model.Bounty;
+import com.github.ezplugins.ezbounty.util.Amounts;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
 import org.bukkit.Bukkit;
@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.OptionalDouble;
 
 /**
  * /bounty setamount <player> <amount>: admin command to directly set a bounty's total.
@@ -21,18 +21,15 @@ import java.util.UUID;
  * If no bounty exists, creates one owned entirely by the server (nil UUID).
  */
 public class SetAmountSubcommand implements Subcommand {
-    /** Sentinel UUID representing a server-placed bounty (all zeroes). */
-    private static final UUID SERVER_UUID = new UUID(0, 0);
-
-    private final EzBountyPlugin plugin;
     private final BountyManager bountyManager;
+    private final PlayerLookup players;
     private final MessageUtil messages;
     private final CurrencyUtil currency;
 
-    public SetAmountSubcommand(EzBountyPlugin plugin, BountyManager bountyManager,
+    public SetAmountSubcommand(BountyManager bountyManager, PlayerLookup players,
                                 MessageUtil messages, CurrencyUtil currency) {
-        this.plugin = plugin;
         this.bountyManager = bountyManager;
+        this.players = players;
         this.messages = messages;
         this.currency = currency;
     }
@@ -56,9 +53,8 @@ public class SetAmountSubcommand implements Subcommand {
             return true;
         }
 
-        @SuppressWarnings("deprecation")
-        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-        if (!target.hasPlayedBefore() && !target.isOnline()) {
+        Optional<OfflinePlayer> found = players.find(args[1]);
+        if (found.isEmpty()) {
             if (sender instanceof Player)
                 messages.send((Player) sender, "player-never-joined",
                     MessageUtil.placeholders().add("player", args[1]).build());
@@ -66,49 +62,27 @@ public class SetAmountSubcommand implements Subcommand {
                 sender.sendMessage("Player not found: " + args[1]);
             return true;
         }
+        OfflinePlayer target = found.get();
 
-        double amount;
-        try {
-            amount = Double.parseDouble(args[2]);
-            if (amount < 0) throw new NumberFormatException();
-        } catch (NumberFormatException e) {
+        OptionalDouble parsed = Amounts.parse(args[2], currency.getDecimalPlaces());
+        if (parsed.isEmpty()) {
             if (sender instanceof Player)
                 messages.send((Player) sender, "bounty-invalid-amount");
             else
                 sender.sendMessage("Invalid amount.");
             return true;
         }
+        double amount = parsed.getAsDouble();
+        String targetName = target.getName() != null ? target.getName() : args[1];
+        bountyManager.setTotal(target.getUniqueId(), amount);
 
         if (amount == 0) {
-            // Remove the bounty
-            bountyManager.removeBounty(target.getUniqueId());
-            String targetName = target.getName() != null ? target.getName() : args[1];
             if (sender instanceof Player)
                 messages.send((Player) sender, "bounty-removed",
                     MessageUtil.placeholders().add("target", targetName).build());
             else
                 sender.sendMessage("Removed bounty on " + targetName);
             return true;
-        }
-
-        String targetName = target.getName() != null ? target.getName() : args[1];
-        Optional<Bounty> existing = bountyManager.getBounty(target.getUniqueId());
-        double currentTotal = existing.map(Bounty::getTotalAmount).orElse(0.0);
-        double diff = amount - currentTotal;
-
-        if (diff > 0) {
-            bountyManager.createOrAddBounty(target.getUniqueId(), SERVER_UUID, diff);
-        } else if (diff < 0) {
-            // Scale down all contributor amounts proportionally
-            existing.ifPresent(bounty -> {
-                double scale = amount / currentTotal;
-                for (UUID uuid : bounty.getContributors().keySet()) {
-                    double newContrib = bounty.getContribution(uuid) * scale;
-                    // Direct contribution update: remove and re-add
-                    bounty.getContributors().put(uuid, newContrib);
-                }
-                bountyManager.createOrAddBounty(target.getUniqueId(), SERVER_UUID, 0); // no-op add just triggers save
-            });
         }
 
         if (sender instanceof Player)

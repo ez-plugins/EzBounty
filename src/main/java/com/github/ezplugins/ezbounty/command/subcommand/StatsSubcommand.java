@@ -1,9 +1,8 @@
 package com.github.ezplugins.ezbounty.command.subcommand;
 
 import com.github.ezplugins.ezbounty.gui.PlayerStatsGUI;
-import com.github.ezplugins.ezbounty.manager.BountyManager;
-import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -16,16 +15,13 @@ import java.util.List;
  * /bounty stats [player]: opens the player stats GUI (or chat for console).
  */
 public class StatsSubcommand implements Subcommand {
-    private final BountyManager bountyManager;
+    private final PlayerLookup players;
     private final MessageUtil messages;
-    private final CurrencyUtil currency;
     private final PlayerStatsGUI statsGui;
 
-    public StatsSubcommand(BountyManager bountyManager, MessageUtil messages,
-                            CurrencyUtil currency, PlayerStatsGUI statsGui) {
-        this.bountyManager = bountyManager;
+    public StatsSubcommand(PlayerLookup players, MessageUtil messages, PlayerStatsGUI statsGui) {
+        this.players = players;
         this.messages = messages;
-        this.currency = currency;
         this.statsGui = statsGui;
     }
 
@@ -45,9 +41,8 @@ public class StatsSubcommand implements Subcommand {
 
         OfflinePlayer target;
         if (args.length >= 2) {
-            @SuppressWarnings("deprecation")
-            OfflinePlayer lookup = Bukkit.getOfflinePlayer(args[1]);
-            if (!lookup.hasPlayedBefore() && !lookup.isOnline()) {
+            OfflinePlayer lookup = players.find(args[1]).orElse(null);
+            if (lookup == null) {
                 messages.send(player, "player-never-joined", MessageUtil.placeholders()
                     .add("player", args[1])
                     .build());

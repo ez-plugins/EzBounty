@@ -4,6 +4,7 @@ import com.github.ezplugins.ezbounty.manager.BountyManager;
 import com.github.ezplugins.ezbounty.model.Bounty;
 import com.github.ezplugins.ezbounty.util.CurrencyUtil;
 import com.github.ezplugins.ezbounty.util.MessageUtil;
+import com.github.ezplugins.ezbounty.util.PlayerLookup;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -17,11 +18,13 @@ import java.util.List;
 
 public class InfoSubcommand implements Subcommand {
     private final BountyManager bountyManager;
+    private final PlayerLookup players;
     private final MessageUtil messages;
     private final CurrencyUtil currency;
 
-    public InfoSubcommand(BountyManager bountyManager, MessageUtil messages, CurrencyUtil currency) {
+    public InfoSubcommand(BountyManager bountyManager, PlayerLookup players, MessageUtil messages, CurrencyUtil currency) {
         this.bountyManager = bountyManager;
+        this.players = players;
         this.messages = messages;
         this.currency = currency;
     }
@@ -45,17 +48,16 @@ public class InfoSubcommand implements Subcommand {
             return true;
         }
 
-        @SuppressWarnings("deprecation")
-        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+        Optional<OfflinePlayer> found = players.find(args[1]);
+        Optional<Bounty> bountyOpt = found.flatMap(target -> bountyManager.getBounty(target.getUniqueId()));
 
-        Optional<Bounty> bountyOpt = bountyManager.getBounty(target.getUniqueId());
-
-        if (!bountyOpt.isPresent()) {
+        if (bountyOpt.isEmpty()) {
             messages.send(player, "no-active-bounty", MessageUtil.placeholders()
-                .add("target", target.getName())
+                .add("target", args[1])
                 .build());
             return true;
         }
+        OfflinePlayer target = found.get();
 
         Bounty bounty = bountyOpt.get();
         player.sendMessage(messages.getMessage("gui-info-target", MessageUtil.placeholders()

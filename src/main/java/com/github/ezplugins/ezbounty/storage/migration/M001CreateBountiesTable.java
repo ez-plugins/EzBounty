@@ -17,14 +17,21 @@ import com.github.ezframework.jaloquent.migration.Schema;
  */
 public class M001CreateBountiesTable implements Migration {
 
+    private final String prefix;
+
+    /** @param prefix table name prefix, {@code ezbounty_} by default */
+    public M001CreateBountiesTable(String prefix) {
+        this.prefix = prefix;
+    }
+
     @Override
     public String getId() {
-        return "2026_01_01_001_create_bounties_table";
+        return MigrationIds.of("2026_01_01_001_create_bounties_table", prefix);
     }
 
     @Override
     public void up(Schema schema) throws MigrationException {
-        schema.create("ezbounty_bounties", t -> t
+        schema.create(prefix + "bounties", t -> t
             .ifNotExists()
             .id()
             .bigInteger("created_time")
@@ -34,6 +41,6 @@ public class M001CreateBountiesTable implements Migration {
 
     @Override
     public void down(Schema schema) throws MigrationException {
-        schema.dropIfExists("ezbounty_bounties");
+        schema.dropIfExists(prefix + "bounties");
     }
 }

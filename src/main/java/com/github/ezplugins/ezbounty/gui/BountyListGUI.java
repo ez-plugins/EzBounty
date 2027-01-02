@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * GUI for viewing all active bounties with sorting support.
@@ -51,9 +52,9 @@ public class BountyListGUI extends BaseGUI {
     private final int itemsPerPage;
     private final String title;
     private final int size;
-    private final Map<UUID, Integer> playerPages = new HashMap<>();
-    private final Map<UUID, Map<Integer, Bounty>> playerSlotMap = new HashMap<>();
-    private final Map<UUID, SortOrder> playerSortOrders = new HashMap<>();
+    private final Map<UUID, Integer> playerPages = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<Integer, Bounty>> playerSlotMap = new ConcurrentHashMap<>();
+    private final Map<UUID, SortOrder> playerSortOrders = new ConcurrentHashMap<>();
 
     private BountyInfoGUI infoGui;
 
@@ -66,8 +67,9 @@ public class BountyListGUI extends BaseGUI {
         this.infoGui = null;
         this.title = ChatColor.translateAlternateColorCodes('&',
             plugin.getConfig().getString("gui.list.title", "&6&lActive Bounties"));
-        this.size = plugin.getConfig().getInt("gui.list.size", 54);
-        this.itemsPerPage = plugin.getConfig().getInt("gui.list.items-per-page", 45);
+        // The bottom row holds the buttons, so there have to be at least two rows
+        this.size = Math.max(2, Math.min(6, plugin.getConfig().getInt("gui.list.size", 54) / 9)) * 9;
+        this.itemsPerPage = Math.max(1, Math.min(size - 9, plugin.getConfig().getInt("gui.list.items-per-page", 45)));
     }
 
     public void setInfoGui(BountyInfoGUI infoGui) {
@@ -78,7 +80,9 @@ public class BountyListGUI extends BaseGUI {
     public void onInventoryClose(InventoryCloseEvent event) {
         if (!(event.getPlayer() instanceof Player)) return;
         Player player = (Player) event.getPlayer();
-        playerSlotMap.remove(player.getUniqueId());
+        if (isCurrentInventory(player, event.getInventory())) {
+            playerSlotMap.remove(player.getUniqueId());
+        }
         super.onInventoryClose(event);
     }
 
@@ -87,7 +91,10 @@ public class BountyListGUI extends BaseGUI {
         open(player, 0);
     }
 
-    public void open(Player player, int page) {
+    public void open(Player player, int requestedPage) {
+        // Bounties may have gone since the page was chosen
+        int lastPage = Math.max(0, (bountyManager.getAllBounties().size() - 1) / itemsPerPage);
+        int page = Math.max(0, Math.min(requestedPage, lastPage));
         playerPages.put(player.getUniqueId(), page);
         SortOrder sortOrder = playerSortOrders.computeIfAbsent(player.getUniqueId(), k -> SortOrder.AMOUNT_DESC);
 
@@ -103,7 +110,7 @@ public class BountyListGUI extends BaseGUI {
             meta.setDisplayName(messages.getMessage("gui-no-bounties-item"));
             meta.setLore(messages.getMessageList("gui-no-bounties-lore"));
             noBounties.setItemMeta(meta);
-            inventory.setItem(22, noBounties);
+            inventory.setItem(Math.min(22, size - 10), noBounties);
         } else {
             List<Bounty> bountyList = new ArrayList<>(bounties);
             sortBounties(bountyList, sortOrder);

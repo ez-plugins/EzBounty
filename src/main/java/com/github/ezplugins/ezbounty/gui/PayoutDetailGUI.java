@@ -76,7 +76,7 @@ public class PayoutDetailGUI extends BaseGUI {
         if (slot == 27 - 1) {
             if (historyGui != null) {
                 // open history on next tick after clearing cursor to avoid desync
-                SchedulerCompat.runForEntity(plugin, player, () -> historyGui.open(player));
+                SchedulerCompat.runForEntity(plugin, player, () -> historyGui.reopen(player));
             } else {
                 player.closeInventory();
             }

@@ -117,6 +117,7 @@ Aliases: `/bounties`, `/b`
 | `ezbounty.claim` | `true` | Claim bounty rewards on kill |
 | `ezbounty.withdraw` | `true` | Withdraw own contributions |
 | `ezbounty.track` | `true` | Use the hunter's tracker (when enabled) |
+| `ezbounty.history.others` | `op` | View other players' payout history |
 | `ezbounty.stats` | `true` | View bounty statistics |
 | `ezbounty.exempt` | `false` | Prevent bounties being placed on this player |
 | `ezbounty.admin` | `op` | Admin commands and reload |
