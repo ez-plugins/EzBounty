@@ -1,5 +1,3 @@
-# EzBounty
-
 Professional, feature-complete bounty system for Paper, Spigot, and Folia servers.
 
 ![EzBounty](https://raw.githubusercontent.com/ez-plugins/EzBounty/main/listings/images/1-hero.png)
